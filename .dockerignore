@@ -1,0 +1,12 @@
+.git
+.next
+node_modules
+.env
+.env.*
+*.log
+graphify-out
+cloudflare
+docs
+test.txt
+tmp_replace_sortable.py
+tsconfig.tsbuildinfo

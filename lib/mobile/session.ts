@@ -1,0 +1,175 @@
+import { prisma } from '@/lib/prisma';
+import { canAccessAdminModuleAction } from '@/lib/auth/module-access';
+import { ADMIN_ROLES, hasRequiredRole } from '@/lib/auth/roles';
+import { getAdminSettings } from '@/lib/server/admin-settings';
+import { hashToken, randomToken } from '@/lib/mobile/crypto';
+import type { Profile, User } from '@prisma/client';
+
+export type MobileActor = {
+  user: User;
+  profile: Profile;
+  sessionId: string;
+  permissions: {
+    view: boolean;
+    createUpdate: boolean;
+    delete: boolean;
+  };
+  expiresAt: Date;
+};
+
+function localUserState(user: { isActive: boolean; emailVerified: Date | null; role: string }) {
+  if (user.role === 'super_admin') return user.isActive ? 'active' : 'suspended';
+  if (!user.emailVerified) return 'pending';
+  return user.isActive ? 'active' : 'suspended';
+}
+
+export async function assertGalleryEligible(user: User & { profile: Profile | null }) {
+  const state = localUserState(user);
+  if (state === 'pending') {
+    throw Object.assign(new Error('This account is still pending approval.'), { status: 403, code: 'PENDING' });
+  }
+  if (state !== 'active') {
+    throw Object.assign(new Error('This account is suspended.'), { status: 403, code: 'SUSPENDED' });
+  }
+  if (!hasRequiredRole(user.role, ADMIN_ROLES)) {
+    throw Object.assign(new Error('Gallery access is required.'), { status: 403, code: 'FORBIDDEN' });
+  }
+  if (!(await canAccessAdminModuleAction(user.role, 'gallery', 'view'))) {
+    throw Object.assign(new Error('Gallery access is required.'), { status: 403, code: 'FORBIDDEN' });
+  }
+  if (!user.profile) {
+    throw Object.assign(new Error('No gallery profile is linked to this account.'), { status: 403, code: 'NO_PROFILE' });
+  }
+  return user.profile;
+}
+
+export async function issueMobileSession(user: User & { profile: Profile | null }) {
+  const profile = await assertGalleryEligible(user);
+  const settings = await getAdminSettings();
+  const token = randomToken();
+  const expiresAt = new Date(Date.now() + settings.security.sessionTtlHours * 60 * 60 * 1000);
+  await prisma.mobileGallerySession.create({
+    data: {
+      userId: user.id,
+      tokenHash: hashToken(token),
+      profileId: profile.id,
+      sessionVersion: settings.security.sessionVersion,
+      expiresAt,
+    },
+  });
+
+  return {
+    token,
+    expiresAt,
+    user,
+    profile,
+    permissions: {
+      view: true,
+      createUpdate: await canAccessAdminModuleAction(user.role, 'gallery', 'createUpdate'),
+      delete: await canAccessAdminModuleAction(user.role, 'gallery', 'delete'),
+    },
+  };
+}
+
+export function resolvePublicOrigin(request: Request) {
+  const configured = process.env.MOBILE_AUTH_ORIGIN?.trim();
+  if (configured) return configured.replace(/\/+$/, '');
+
+  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || 'https';
+  if (forwardedHost) {
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+
+  return new URL(request.url).origin;
+}
+
+export function resolveNeonAuthOrigin(request: Request) {
+  const configured = process.env.MOBILE_AUTH_ORIGIN?.trim();
+  if (configured) return configured.replace(/\/+$/, '');
+
+  const headerOrigin = request.headers.get('origin')?.trim();
+  if (headerOrigin && headerOrigin !== 'null') return headerOrigin;
+
+  const publicOrigin = resolvePublicOrigin(request);
+  const url = new URL(publicOrigin);
+  if (url.hostname === '127.0.0.1') {
+    return `${url.protocol}//localhost${url.port ? `:${url.port}` : ''}`;
+  }
+  return url.origin;
+}
+
+export function readBearerToken(request: Request) {
+  const header = request.headers.get('authorization') || '';
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match?.[1]?.trim() || null;
+}
+
+export async function requireMobileActor(request: Request): Promise<MobileActor> {
+  const token = readBearerToken(request);
+  if (!token) {
+    throw Object.assign(new Error('Unauthorized'), { status: 401, code: 'UNAUTHENTICATED' });
+  }
+
+  const session = await prisma.mobileGallerySession.findUnique({
+    where: { tokenHash: hashToken(token) },
+    include: { user: { include: { profile: true } } },
+  });
+
+  if (!session || session.revokedAt || session.expiresAt.getTime() <= Date.now()) {
+    throw Object.assign(new Error('Unauthorized'), { status: 401, code: 'UNAUTHENTICATED' });
+  }
+
+  const settings = await getAdminSettings();
+  if (session.sessionVersion !== settings.security.sessionVersion) {
+    throw Object.assign(new Error('Unauthorized'), { status: 401, code: 'SESSION_REVOKED' });
+  }
+
+  const profile = await assertGalleryEligible(session.user);
+  if (profile.id !== session.profileId) {
+    throw Object.assign(new Error('Forbidden'), { status: 403, code: 'FORBIDDEN' });
+  }
+
+  await prisma.mobileGallerySession.update({
+    where: { id: session.id },
+    data: { lastUsedAt: new Date() },
+  });
+
+  return {
+    user: session.user,
+    profile,
+    sessionId: session.id,
+    permissions: {
+      view: true,
+      createUpdate: await canAccessAdminModuleAction(session.user.role, 'gallery', 'createUpdate'),
+      delete: await canAccessAdminModuleAction(session.user.role, 'gallery', 'delete'),
+    },
+    expiresAt: session.expiresAt,
+  };
+}
+
+export function mobileErrorResponse(error: unknown) {
+  const status = typeof error === 'object' && error && 'status' in error ? Number((error as { status: number }).status) : 500;
+  const code = typeof error === 'object' && error && 'code' in error ? String((error as { code: string }).code) : 'MOBILE_ERROR';
+  const message = error instanceof Error ? error.message : 'Unable to complete that request.';
+  return Response.json({ error: message, errorCode: code }, { status: Number.isFinite(status) ? status : 500 });
+}
+
+export function sessionPayload(result: Awaited<ReturnType<typeof issueMobileSession>>) {
+  return {
+    token: result.token,
+    expiresAt: result.expiresAt.toISOString(),
+    user: {
+      id: result.user.id,
+      email: result.user.email,
+      name: result.user.name,
+      role: result.user.role,
+    },
+    profile: {
+      id: result.profile.id,
+      slug: result.profile.slug,
+      displayName: result.profile.displayName,
+    },
+    permissions: result.permissions,
+  };
+}

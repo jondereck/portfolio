@@ -6,6 +6,10 @@ Only log work that actually landed (commit or verified local change). Do not inv
 
 ---
 
+## 2026-12-24
+
+- **Velora mobile gallery API** — Added gallery-only Android session routes so the Velora app can reuse Neon Google/OTP, profile permissions, albums, and proxied media without putting database credentials in the APK. Session tables are in a local migration and are not applied to production from this change. `app/api/mobile/*`, `lib/mobile/*`, `app/mobile/*`, `prisma/schema.prisma`, `lib/auth/redirects.js`.
+
 ## 2026-11-02
 
 - **Admin media preview modal load** — Opening a photo in `GalleryMediaViewer` no longer uses grid lazy/thumbnail URLs (`loading="lazy"`, Drive `w400` first). `MediaPreview` `detail` mode loads full admin/proxy URL eagerly with skeleton + spinner overlay. `MediaPreview.jsx`, `GalleryMediaViewer.jsx`.

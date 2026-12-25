@@ -184,6 +184,36 @@ model User {
   auditEvents   AdminAuditEvent[] @relation("AuditActor")
   unclothyTasks UnclothyGenerationTask[]
   galleryViewerSessions GalleryViewerSession[]
+  mobileGallerySessions MobileGallerySession[]
+}
+
+model MobileGallerySession {
+  id             String    @id @default(cuid())
+  userId         String
+  tokenHash      String    @unique
+  profileId      Int
+  sessionVersion Int
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  lastUsedAt     DateTime  @default(now())
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model MobileAuthAttempt {
+  id            String    @id @default(cuid())
+  ticketHash    String    @unique
+  state         String
+  codeChallenge String
+  codeHash      String?   @unique
+  userId        String?
+  expiresAt     DateTime
+  consumedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([expiresAt])
 }
 
 model Profile {
