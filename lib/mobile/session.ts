@@ -72,17 +72,43 @@ export async function issueMobileSession(user: User & { profile: Profile | null 
   };
 }
 
+function getAllowedPublicHosts(requestUrl: URL): Set<string> {
+  const hosts = new Set<string>([requestUrl.host.toLowerCase()]);
+  const candidates = [
+    process.env.MOBILE_AUTH_ORIGIN,
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.RENDER_EXTERNAL_URL,
+  ];
+  for (const raw of candidates) {
+    if (!raw?.trim()) continue;
+    try {
+      hosts.add(new URL(raw.trim()).host.toLowerCase());
+    } catch {
+      // ignore malformed env
+    }
+  }
+  const renderHost = process.env.RENDER_EXTERNAL_HOSTNAME?.trim().toLowerCase();
+  if (renderHost) hosts.add(renderHost);
+  return hosts;
+}
+
 export function resolvePublicOrigin(request: Request) {
   const configured = process.env.MOBILE_AUTH_ORIGIN?.trim();
   if (configured) return configured.replace(/\/+$/, '');
 
-  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const reqUrl = new URL(request.url);
+  const allowedHosts = getAllowedPublicHosts(reqUrl);
+  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim().toLowerCase();
   const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || 'https';
-  if (forwardedHost) {
+  if (
+    forwardedHost &&
+    (forwardedProto === 'https' || forwardedProto === 'http') &&
+    allowedHosts.has(forwardedHost)
+  ) {
     return `${forwardedProto}://${forwardedHost}`;
   }
 
-  return new URL(request.url).origin;
+  return reqUrl.origin;
 }
 
 export function resolveNeonAuthOrigin(request: Request) {

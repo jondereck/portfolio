@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { getGoogleDriveAccessTokenForUserOrAny } from '@/lib/auth/google-drive';
 import { getPlayableMediaUrl, getVideoPosterUrl, isPhotoAudio, isPhotoVideo } from '@/lib/gallery-media';
 import { prisma } from '@/lib/prisma';
+import { isAllowedRemoteMediaUrl, isUnsafeInlineContentType } from '@/lib/mobile/safe-media-url';
 import { mobileErrorResponse, requireMobileActor } from '@/lib/mobile/session';
 
 export const runtime = 'nodejs';
@@ -153,13 +154,13 @@ export async function GET(request: Request, context: RouteContext) {
         }
       }
 
-      if (!photo.imageUrl) {
+      if (!photo.imageUrl || !isAllowedRemoteMediaUrl(photo.imageUrl)) {
         return Response.json({ error: 'Media not found.', errorCode: 'NOT_FOUND' }, { status: 404 });
       }
 
       if (isVideo) {
         const posterUrl = getVideoPosterUrl(photo.imageUrl);
-        if (!posterUrl) {
+        if (!posterUrl || !isAllowedRemoteMediaUrl(posterUrl)) {
           return new Response(null, { status: 204, headers: { 'Cache-Control': cacheControl } });
         }
         const posterRes = await fetch(posterUrl, { cache: 'no-store' });
@@ -173,6 +174,7 @@ export async function GET(request: Request, context: RouteContext) {
             'Cache-Control': cacheControl,
             ETag: etag,
             'Content-Disposition': 'inline',
+            'X-Content-Type-Options': 'nosniff',
           },
         });
       }
@@ -192,21 +194,24 @@ export async function GET(request: Request, context: RouteContext) {
             'Cache-Control': cacheControl,
             ETag: etag,
             'Content-Disposition': 'inline',
+            'X-Content-Type-Options': 'nosniff',
           },
         });
       } catch {
-        // Fallback to raw image if sharp cannot decode an exotic format (e.g. animated gif/svg).
         const retry = await fetch(photo.imageUrl, { cache: 'no-store' });
         if (!retry.ok || !retry.body) {
           return Response.json({ error: 'Unable to load media.', errorCode: 'MEDIA_FAILED' }, { status: 502 });
         }
+        const rawType = retry.headers.get('content-type') || photo.mimeType || 'application/octet-stream';
+        const unsafe = isUnsafeInlineContentType(rawType);
         return new Response(retry.body, {
           status: 200,
           headers: {
-            'Content-Type': retry.headers.get('content-type') || photo.mimeType || 'application/octet-stream',
+            'Content-Type': unsafe ? 'application/octet-stream' : rawType,
             'Cache-Control': cacheControl,
             ETag: etag,
-            'Content-Disposition': 'inline',
+            'Content-Disposition': unsafe ? 'attachment' : 'inline',
+            'X-Content-Type-Options': 'nosniff',
           },
         });
       }
@@ -228,11 +233,13 @@ export async function GET(request: Request, context: RouteContext) {
         return Response.json({ error: 'Unable to load Google Drive media.', errorCode: 'DRIVE_MEDIA_FAILED' }, { status });
       }
       const headers = new Headers();
-      const contentType = response.headers.get('content-type') || photo.mimeType || 'application/octet-stream';
-      headers.set('Content-Type', contentType);
+      const rawType = response.headers.get('content-type') || photo.mimeType || 'application/octet-stream';
+      const unsafe = isUnsafeInlineContentType(rawType);
+      headers.set('Content-Type', unsafe ? 'application/octet-stream' : rawType);
       headers.set('Cache-Control', cacheControl);
       headers.set('ETag', etag);
-      headers.set('Content-Disposition', 'inline');
+      headers.set('Content-Disposition', unsafe ? 'attachment' : 'inline');
+      headers.set('X-Content-Type-Options', 'nosniff');
       const contentLength = response.headers.get('content-length');
       if (contentLength) headers.set('Content-Length', contentLength);
       const acceptRanges = response.headers.get('accept-ranges') || (isVideo || isAudio ? 'bytes' : '');
@@ -242,11 +249,14 @@ export async function GET(request: Request, context: RouteContext) {
       return new Response(response.body, { status: response.status === 206 ? 206 : 200, headers });
     }
 
-    if (!photo.imageUrl) {
+    if (!photo.imageUrl || !isAllowedRemoteMediaUrl(photo.imageUrl)) {
       return Response.json({ error: 'Media not found.', errorCode: 'NOT_FOUND' }, { status: 404 });
     }
 
     const playableUrl = getPlayableMediaUrl(photo.imageUrl);
+    if (!isAllowedRemoteMediaUrl(playableUrl)) {
+      return Response.json({ error: 'Media not found.', errorCode: 'NOT_FOUND' }, { status: 404 });
+    }
     const upstreamHeaders = new Headers();
     if (rangeHeader) upstreamHeaders.set('Range', rangeHeader);
     const upstream = await fetch(playableUrl, { headers: upstreamHeaders, cache: 'no-store' });
@@ -254,11 +264,13 @@ export async function GET(request: Request, context: RouteContext) {
       return Response.json({ error: 'Unable to load media.', errorCode: 'MEDIA_FAILED' }, { status: 502 });
     }
     const headers = new Headers();
-    const contentType = upstream.headers.get('content-type') || photo.mimeType || 'application/octet-stream';
-    headers.set('Content-Type', contentType);
+    const rawType = upstream.headers.get('content-type') || photo.mimeType || 'application/octet-stream';
+    const unsafe = isUnsafeInlineContentType(rawType);
+    headers.set('Content-Type', unsafe ? 'application/octet-stream' : rawType);
     headers.set('Cache-Control', cacheControl);
     headers.set('ETag', etag);
-    headers.set('Content-Disposition', 'inline');
+    headers.set('Content-Disposition', unsafe ? 'attachment' : 'inline');
+    headers.set('X-Content-Type-Options', 'nosniff');
     const contentLength = upstream.headers.get('content-length');
     if (contentLength) headers.set('Content-Length', contentLength);
     const acceptRanges = upstream.headers.get('accept-ranges') || (isVideo || isAudio ? 'bytes' : '');

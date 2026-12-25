@@ -7,6 +7,7 @@ import {
 } from '@/src/modules/gallery/contracts';
 import { galleryService } from '@/src/modules/gallery/services/galleryService';
 import { resolveMobileMediaType, toMobileAlbum, toMobilePhoto } from '@/lib/mobile/gallery';
+import { isAllowedRemoteMediaUrl } from '@/lib/mobile/safe-media-url';
 import { mobileErrorResponse, requireMobileActor } from '@/lib/mobile/session';
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -80,6 +81,15 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const { data, imageFile } = await parseMultipartOrJson(request);
+    if (!imageFile) {
+      const candidateUrl = typeof data.imageUrl === 'string' ? data.imageUrl : '';
+      if (!isAllowedRemoteMediaUrl(candidateUrl)) {
+        return Response.json(
+          { error: 'Unsupported remote media host.', errorCode: 'UNTRUSTED_MEDIA_URL' },
+          { status: 400 },
+        );
+      }
+    }
     const created = imageFile
       ? await galleryService.addUploadedAlbumPhoto(albumId, {
           file: imageFile,

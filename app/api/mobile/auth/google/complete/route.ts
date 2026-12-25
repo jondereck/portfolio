@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { syncNeonSessionToLocalUser } from '@/lib/auth/neon-sync';
 import { hasValidAdminSession } from '@/lib/server/admin-session';
+import { isRateLimited } from '@/lib/server/rate-limit';
 import { prisma } from '@/lib/prisma';
 import { hashToken, randomToken } from '@/lib/mobile/crypto';
 import { assertGalleryEligible, resolvePublicOrigin } from '@/lib/mobile/session';
@@ -14,6 +15,10 @@ export async function GET(request: Request) {
     target.searchParams.set('error', message);
     return NextResponse.redirect(target);
   };
+
+  if (await isRateLimited(request, 'admin-login', 20, 60_000)) {
+    return fail('rate-limited');
+  }
 
   if (!ticket) return fail('missing-ticket');
 
