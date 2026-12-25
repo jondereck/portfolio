@@ -9,7 +9,20 @@ import {
   getUnclothyUsageSummaryForUser,
   normalizeUnclothyGlobalConcurrentLimit,
 } from '@/lib/server/unclothy-limits';
+import {
+  getUnclothyOptionsForUiKey,
+  unclothyDefaultUiSettings,
+  unclothyUiSettingKeys,
+} from '@/lib/unclothy-settings';
 import { mobileErrorResponse, requireMobileActor } from '@/lib/mobile/session';
+
+function buildUiOptions(settingsEnums: Record<string, unknown>) {
+  const uiOptions: Record<string, string[]> = {};
+  for (const key of unclothyUiSettingKeys) {
+    uiOptions[key] = getUnclothyOptionsForUiKey(key, settingsEnums);
+  }
+  return uiOptions;
+}
 
 export async function GET(request: Request) {
   try {
@@ -69,6 +82,8 @@ export async function GET(request: Request) {
       canViewProviderCredits,
       quota,
       settingsEnums,
+      uiOptions: buildUiOptions(settingsEnums),
+      defaults: unclothyDefaultUiSettings,
       warnings,
     });
   } catch (error) {

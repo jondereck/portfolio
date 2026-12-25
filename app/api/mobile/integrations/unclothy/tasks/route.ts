@@ -9,7 +9,11 @@ import {
 } from '@/lib/server/unclothy-queue';
 import { unclothyCreateTaskSchema } from '@/src/modules/gallery/contracts';
 import { galleryService } from '@/src/modules/gallery/services/galleryService';
-import { sanitizeUnclothyProviderSettings } from '@/lib/unclothy-settings';
+import {
+  buildUnclothyProviderSettingsPayload,
+  normalizeUnclothyUiSettings,
+  sanitizeUnclothyProviderSettings,
+} from '@/lib/unclothy-settings';
 import { mobileErrorResponse, requireMobileActor } from '@/lib/mobile/session';
 
 export async function GET(request: Request) {
@@ -71,10 +75,25 @@ export async function POST(request: Request) {
       throw new RequestValidationError('Selected media must be an image.', 400, undefined, 'UNSUPPORTED_MEDIA_TYPE');
     }
 
-    const settingsEnums = await getUnclothyTaskSettings().catch(() => ({}));
+    let settingsEnums: Record<string, unknown> = {};
+    try {
+      const loaded = await getUnclothyTaskSettings();
+      settingsEnums = loaded && typeof loaded === 'object' ? loaded : {};
+    } catch (enumError) {
+      throw new RequestValidationError(
+        'Unable to reach Unclothy settings right now. Try again in a moment.',
+        503,
+        undefined,
+        'UNCLOTHY_SETTINGS_ENUMS_UNAVAILABLE',
+        { cause: enumError instanceof Error ? enumError.message : String(enumError) },
+      );
+    }
+
+    const normalizedUi = normalizeUnclothyUiSettings(parsed.settings ?? {}, settingsEnums);
+    const providerPayload = buildUnclothyProviderSettingsPayload(normalizedUi, settingsEnums);
     const { settings: sanitizedSettings, fieldErrors } = sanitizeUnclothyProviderSettings(
-      parsed.settings ?? {},
-      settingsEnums && typeof settingsEnums === 'object' ? settingsEnums : {},
+      providerPayload,
+      settingsEnums,
     );
     if (Object.keys(fieldErrors).length > 0) {
       const firstKey = Object.keys(fieldErrors)[0];
