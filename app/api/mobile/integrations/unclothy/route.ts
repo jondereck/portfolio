@@ -64,15 +64,28 @@ export async function GET(request: Request) {
     ]);
 
     if (canViewProviderCredits) {
-      if (creditsResult.status === 'fulfilled') credits = creditsResult.value;
-      else warnings.push('Unable to load Unclothy credits.');
+      if (creditsResult.status === 'fulfilled') {
+        credits = creditsResult.value;
+      } else {
+        const msg =
+          creditsResult.reason instanceof Error
+            ? creditsResult.reason.message
+            : 'Unable to load Unclothy credits.';
+        console.warn('[mobile-unclothy] credits error:', msg);
+        warnings.push(`Credits: ${msg}`);
+      }
     }
 
     if (settingsResult.status === 'fulfilled') {
       settingsEnums =
         settingsResult.value && typeof settingsResult.value === 'object' ? settingsResult.value : {};
     } else {
-      warnings.push('Unable to load Unclothy settings options.');
+      const msg =
+        settingsResult.reason instanceof Error
+          ? settingsResult.reason.message
+          : 'Unable to load Unclothy settings options.';
+      console.warn('[mobile-unclothy] settings error:', msg);
+      warnings.push(`Settings: ${msg}`);
     }
 
     return Response.json({

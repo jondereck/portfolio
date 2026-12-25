@@ -80,12 +80,14 @@ export async function POST(request: Request) {
       const loaded = await getUnclothyTaskSettings();
       settingsEnums = loaded && typeof loaded === 'object' ? loaded : {};
     } catch (enumError) {
+      const detail = enumError instanceof Error ? enumError.message : String(enumError);
+      console.warn('[mobile-unclothy] task settings error:', detail);
       throw new RequestValidationError(
-        'Unable to reach Unclothy settings right now. Try again in a moment.',
+        `Unclothy API error: ${detail}`,
         503,
         undefined,
         'UNCLOTHY_SETTINGS_ENUMS_UNAVAILABLE',
-        { cause: enumError instanceof Error ? enumError.message : String(enumError) },
+        { cause: detail },
       );
     }
 
