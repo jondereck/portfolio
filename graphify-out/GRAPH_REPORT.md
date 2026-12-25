@@ -1,78 +1,85 @@
-# Graph Report - react-portfolio_2  (2026-09-11)
+# Graph Report - portfolio  (2026-12-24)
 
 ## Corpus Check
-- Large corpus: 395 files · ~631,041 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
+- 423 files · ~673,447 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 36 file(s) not represented in the graph (top: .csv 24, .log 5, .toml 2)
 
 ## Summary
-- 2541 nodes · 6093 edges · 187 communities (148 shown, 39 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 157 edges (avg confidence: 0.87)
+- 3089 nodes · 8479 edges · 165 communities (140 shown, 25 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 224 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `170590d9`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Media Scrape Download
-- BM25 Search Core
+- DesignSystemGenerator
 - User Admin Audit
-- Certificates Experience API
+- isRateLimited
 - Gallery Media Grid
-- Auth Login Logout
+- login-throttle.ts
 - Catch-all API Proxy
 - Unclothy Task Queue
 - Gallery Admin Pages
 - Account Users Register
-- Gallery CMS Shell
+- GalleryMediaPanel.jsx
 - UI Pagination Buttons
 - Immersive Portfolio About
 - UI Card Table
 - Neo Editorial Portfolio
-- Gallery Confirm Dialogs
+- lucide-react
 - Certificate Extraction
 - TypeScript Config
 - Blog Showcase Images
 - Drive Import Move
-- Admin Upload Settings
+- IntegrationsSettingsSection.jsx
 - Unclothy Task Notifier
 - Minimalist Portfolio Certs
 - Editorial Bento Portfolio
 - Gallery Settings Certificates
-- Public Gallery Album
-- Package Dependencies
-- Admin DataTable Hooks
+- gallery/[slug]/page.jsx
+- dependencies
+- PortfolioCertificatesArrangeTable.jsx
 - Unclothy Provider Settings
-- Admin Settings Defaults
+- admin-settings.ts
 - DevDependencies Tooling
 - Gallery Service Contracts
-- Admin Users Forms
+- normalizeFormError
 - Album Defaults Tasks
-- Public Gallery Views
+- app/gallery/page.jsx
 - Contact Form Clients
 - Gallery Repository
 - Shadcn Components Config
-- Admin Page Layouts
+- mobile/session.ts
 - Admin Shell Topbar
 - Unclothy App Tasks
-- Module Access Auth
+- admin-session.ts
 - Portfolio Admin App
-- Profile App API
+- auth/session.ts
 - PWA Source Assets
 - Gallery Unclothy Tasks
 - Portfolio Source Assets
-- Admin Media Scraper
+- MediaScraperPanel.jsx
 - Auth Admin App
-- Unclothy Server Lib
-- Neon Auth Migration
+- AdminPageSkeleton.jsx
+- object-storage.ts
 - Admin Site Config
 - Data Source Assets
 - Missing Module Types
-- Google Drive Auth
+- canAccessAdminModuleAction
 - Genio Portfolio Assets
 - UI UX Pro Max Skill
-- Config Site App
-- Profile Lib Auth
-- Gallery Download App
+- site-config/route.ts
+- SortableMediaGrid.jsx
+- core.py
 - Gallery Media Admin
 - Gallery Downloads Lib
 - MongoDB Source Assets
-- Drive Google Admin
+- design_system.py
 - Auth Neon Session
 - Badge Switch Components
 - Settings Unclothy Test
@@ -80,16 +87,16 @@
 - Cloudflare Unclothy Worker
 - Dialog UI Components
 - Snapshot Gallery Enhance
-- App Site Branding
-- Pwa Persistence Components
-- Gallery Admin Batch
+- auth.ts
+- layout.js
+- GalleryImportPanel.jsx
 - Generate Icons Mjs
 - Src Assets Graphql
-- Gallery Album Src
-- Unclothy Admin Task
+- galleryRepository.ts
+- RequestValidationError
 - Src Assets Certificates
-- Gallery Admin Prisma
-- Unclothy Admin Worker
+- SiteContentSection.jsx
+- sonner
 - Portfolio App API
 - Dialog Components Close
 - Swr Lib Vendor
@@ -97,24 +104,24 @@
 - Logo Public 192
 - Logo Maskable Public
 - Tsconfig Seed Lib
-- Portfolio App API
-- Loader Universal Components
-- Admin Auth Lib
-- Portfolio Lib Themes
+- _search_csv
+- search.py
+- PwaInstallPrompt.jsx
+- certificates.ts
 - Nsfw Moderation Lib
 - Cloudinary Next Widget
 - Logo Public 512
 - Src Assets Certificates
-- Google Drive Gallery
-- Gallery Google Drive
+- googleDriveAdapter.ts
+- Agent guidance
 - Gallery Album Photo
-- Admin Dashboard Shortcuts
-- Certificate Role Access
+- [...path]/route.ts
+- NavigationSettingsSection.jsx
 - Src Assets Certificates
 - Src Assets Certificates
 - Src Assets Images
 - Node Src Assets
-- Gallery Media Auth
+- GalleryMediaGrid.jsx
 - Unclothy Worker Cloudflare
 - Manifest Public Color
 - Pwa Logo Public
@@ -132,47 +139,33 @@
 - Src Assets Mongodb
 - Src Assets Nextjs
 - Portfolio API Rest
-- Admin Portfolio Card
-- Package Engines Node
+- send-code/route.ts
+- package.json
 - Favicon Metallic Public
 - Portfolio Public Html
 - Html Src Assets
 - Src Assets Javascript
-- Auth Next Types
+- Gallery Slideshow UX Design
 - Icon Apple Touch
 - Favicon Public Png
 - Src Assets Github
 - Certificate Validators Schema
-- Next Config Mjs
-- Hide Scroll Social
+- generate_design_system
+- certificate-extraction.ts
 - Settings Hash Admin
 - Eslintrc Extends Next
 - Proxy Config Middleware
-- Archiver Package
-- Cheerio Package
-- Class Variance Authority
-- Cloudinary Package
-- Clsx Package
-- Dnd Kit Sortable
-- Dotenv Package
-- Framer Motion Package
-- Headlessui React Package
-- Ipaddr Package
-- Lucide React Package
+- Web Vitals Report
+- pdf-preview.ts
+- Drive import chunking (large folders)
+- Mobile Split Panel Tabs + Mode Switch
+- Fullscreen split mini music player
+- Admin login: Email OTP + Google (no password)
+- Admin skeleton loaders
+- download-client.ts
+- google/page.tsx
+- Dialog
 - Portfolio Git Hub
-- Auth Next Package
-- Next Env Note
-- Next Package
-- Package
-- Prisma Client Package
-- Radix React Switch
-- React Package
-- React Dom Package
-- React Scroll Package
-- Resend Package
-- Sonner Package
-- Tailwind Merge Package
-- Animate Css Package
 - Postcss Config Plugins
 - Public Static Assets
 - Vercel Crons
@@ -183,28 +176,28 @@
 - React Scroll Material
 
 ## God Nodes (most connected - your core abstractions)
-1. `canAccessAdminModuleAction()` - 90 edges
-2. `cn()` - 88 edges
-3. `isRateLimited()` - 76 edges
-4. `toAuthErrorResponse()` - 74 edges
-5. `resolveManagedProfileFromRequest()` - 69 edges
-6. `toErrorResponse()` - 68 edges
-7. `isSafeHttpUrl()` - 53 edges
-8. `getAdminSettings()` - 51 edges
-9. `GalleryService` - 49 edges
-10. `createFormErrorResponse()` - 37 edges
+1. `next` - 112 edges
+2. `cn()` - 111 edges
+3. `react` - 108 edges
+4. `canAccessAdminModuleAction()` - 104 edges
+5. `isRateLimited()` - 95 edges
+6. `toAuthErrorResponse()` - 91 edges
+7. `toErrorResponse()` - 81 edges
+8. `resolveManagedProfileFromRequest()` - 79 edges
+9. `RequestValidationError` - 68 edges
+10. `getAdminSettings()` - 59 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `html-tailwind Default Stack` --semantically_similar_to--> `Tailwind CSS`  [INFERRED] [semantically similar]
-  .claude/skills/ui-ux-pro-max/SKILL.md → Material.txt
-- `Tailwind CSS` --semantically_similar_to--> `Front-end Expertise (HTML CSS React JS Tailwind)`  [INFERRED] [semantically similar]
-  Material.txt → README.md
-- `Jon Dereck Nifas Resume PDF` --conceptually_related_to--> `Jon Dereck Nifas`  [INFERRED]
-  public/resume.pdf → README.md
-- `Notice()` --calls--> `cn()`  [EXTRACTED]
-  app/admin/login/page.jsx → lib/utils.ts
-- `Notice()` --calls--> `cn()`  [EXTRACTED]
-  app/register/page.jsx → lib/utils.ts
+- `2026-10-13` --references--> `canAccessProfile()`  [INFERRED]
+  DEV_LOG.md → lib/auth/session.ts
+- `2026-11-02` --references--> `MediaPreview()`  [INFERRED]
+  DEV_LOG.md → app/admin/gallery/components/MediaPreview.jsx
+- `Design` --references--> `AdminShell()`  [INFERRED]
+  docs/superpowers/specs/2026-09-11-admin-skeleton-loaders-design.md → components/admin/layout/AdminShell.jsx
+- `Established patterns (keep these)` --references--> `AdminBusyButton()`  [INFERRED]
+  AGENTS.md → components/admin/shared/AdminBusyButton.jsx
+- `2026-10-14` --references--> `AdminBusyButton()`  [INFERRED]
+  DEV_LOG.md → components/admin/shared/AdminBusyButton.jsx
 
 ## Import Cycles
 - None detected.
@@ -221,221 +214,217 @@
 - **Back End Development and APIs certification award** — src_assets_certificates_4_jon_dereck_dg_nifas, src_assets_certificates_4_freecodecamp_org, src_assets_certificates_4_back_end_development_and_apis, src_assets_certificates_4_quincy_larson [EXTRACTED 1.00]
 - **SQL for Data Science certification award** — src_assets_certificates_6_jon_dereck_nifas, src_assets_certificates_6_university_of_california_davis, src_assets_certificates_6_coursera, src_assets_certificates_6_sql_for_data_science, src_assets_certificates_6_sadie_st_lawrence [EXTRACTED 1.00]
 - **React Basics course certificate award** — src_assets_certificates_7_jon_dereck_nifas, src_assets_certificates_7_meta, src_assets_certificates_7_coursera, src_assets_certificates_7_react_basics [EXTRACTED 1.00]
-- **Google Data Analytics Professional Certificate award** — src_assets_certificates_8_jon_dereck_nifas, src_assets_certificates_8_google_data_analytics_professional_certificate, src_assets_certificates_8_google, src_assets_certificates_8_coursera [EXTRACTED 1.00]
-- **Eight-course Google Data Analytics program** — src_assets_certificates_8_foundations_data_everywhere, src_assets_certificates_8_ask_questions_data_driven_decisions, src_assets_certificates_8_prepare_data_for_exploration, src_assets_certificates_8_process_data_dirty_to_clean, src_assets_certificates_8_analyze_data_to_answer_questions, src_assets_certificates_8_share_data_visualization, src_assets_certificates_8_data_analysis_with_r, src_assets_certificates_8_capstone_case_study [EXTRACTED 1.00]
 - **Data analytics tools competency** — src_assets_certificates_8_spreadsheets, src_assets_certificates_8_sql, src_assets_certificates_8_tableau, src_assets_certificates_8_r_programming [EXTRACTED 1.00]
-- **Six-Vertex GraphQL Logo Graph** — src_assets_graphql_node_top, src_assets_graphql_node_top_right, src_assets_graphql_node_bottom_right, src_assets_graphql_node_bottom, src_assets_graphql_node_bottom_left, src_assets_graphql_node_top_left [EXTRACTED 1.00]
+- **Eight-course Google Data Analytics program** — src_assets_certificates_8_foundations_data_everywhere, src_assets_certificates_8_ask_questions_data_driven_decisions, src_assets_certificates_8_prepare_data_for_exploration, src_assets_certificates_8_process_data_dirty_to_clean, src_assets_certificates_8_analyze_data_to_answer_questions, src_assets_certificates_8_share_data_visualization, src_assets_certificates_8_data_analysis_with_r, src_assets_certificates_8_capstone_case_study [EXTRACTED 1.00]
+- **Google Data Analytics Professional Certificate award** — src_assets_certificates_8_jon_dereck_nifas, src_assets_certificates_8_google_data_analytics_professional_certificate, src_assets_certificates_8_google, src_assets_certificates_8_coursera [EXTRACTED 1.00]
 - **Inner Triangle Vertices** — src_assets_graphql_node_top, src_assets_graphql_node_bottom_right, src_assets_graphql_node_bottom_left [EXTRACTED 1.00]
+- **Six-Vertex GraphQL Logo Graph** — src_assets_graphql_node_top, src_assets_graphql_node_top_right, src_assets_graphql_node_bottom_right, src_assets_graphql_node_bottom, src_assets_graphql_node_bottom_left, src_assets_graphql_node_top_left [EXTRACTED 1.00]
 - **PSU graduation portrait attire** — src_assets_heroimage_portrait_subject, src_assets_heroimage_barong_tagalog, src_assets_heroimage_academic_sash, src_assets_heroimage_pangasinan_state_university [EXTRACTED 1.00]
 - **Outdoor Beach Portrait Composition** — src_assets_icon_young_man, src_assets_icon_rimless_glasses, src_assets_icon_striped_shirt, src_assets_icon_camera_strap, src_assets_icon_beach_background [EXTRACTED 1.00]
-- **Fullstack Airbnb Clone 2023 tech stack** — src_assets_portfolio_stay_fullstack_airbnb_clone, src_assets_portfolio_stay_nextjs_13, src_assets_portfolio_stay_react_18, src_assets_portfolio_stay_typescript, src_assets_portfolio_stay_tailwind_css [EXTRACTED 1.00]
 - **Marketplace home layout composition** — src_assets_portfolio_stay_header_nav, src_assets_portfolio_stay_search_bar, src_assets_portfolio_stay_category_filters, src_assets_portfolio_stay_listings_grid [EXTRACTED 1.00]
+- **Fullstack Airbnb Clone 2023 tech stack** — src_assets_portfolio_stay_fullstack_airbnb_clone, src_assets_portfolio_stay_nextjs_13, src_assets_portfolio_stay_react_18, src_assets_portfolio_stay_typescript, src_assets_portfolio_stay_tailwind_css [EXTRACTED 1.00]
 
-## Communities (187 total, 39 thin omitted)
+## Communities (165 total, 25 thin omitted)
 
 ### Community 0 - "Media Scrape Download"
-Cohesion: 0.06
-Nodes (58): buildZipFilename(), downloadSchema, dynamic, getExtensionFromUrl(), MIME_EXTENSION_MAP, POST(), resolveExtension(), runtime (+50 more)
-
-### Community 1 - "BM25 Search Core"
-Cohesion: 0.05
-Nodes (42): BM25, detect_domain(), _load_csv(), Lowercase, split, remove punctuation, filter short words, Build BM25 index from documents, Score all documents against query, Load CSV and return list of dicts, Core search function using BM25 (+34 more)
+Cohesion: 0.09
+Nodes (41): buildZipFilename(), downloadSchema, dynamic, getExtensionFromUrl(), MIME_EXTENSION_MAP, POST(), resolveExtension(), runtime (+33 more)
 
 ### Community 2 - "User Admin Audit"
-Cohesion: 0.09
-Nodes (47): actionSchema, PATCH(), RouteContext, AuditPayload, writeAuditEvent(), updateSelfAccount(), requireRole(), approveManagedUser() (+39 more)
+Cohesion: 0.06
+Nodes (67): actionSchema, PATCH(), RouteContext, AuditPayload, writeAuditEvent(), updateSelfAccount(), updateSelfAccountNeon(), buildFullName() (+59 more)
 
-### Community 3 - "Certificates Experience API"
-Cohesion: 0.16
-Nodes (41): buildCertificateInput(), DELETE(), normalizeCertificatePayload(), normalizeOptionalText(), POST(), PUT(), DELETE(), POST() (+33 more)
+### Community 3 - "isRateLimited"
+Cohesion: 0.08
+Nodes (67): normalizeIds(), PUT(), buildCertificateInput(), DELETE(), normalizeCertificatePayload(), normalizeOptionalText(), POST(), PUT() (+59 more)
 
 ### Community 4 - "Gallery Media Grid"
-Cohesion: 0.12
-Nodes (35): MediaPreview(), areItemOrdersEqual(), getPointFromEvent(), moveSelectedBlock(), moveSingleItem(), OverlayCard, SortableMediaCard, SortableMediaGrid() (+27 more)
+Cohesion: 0.11
+Nodes (38): getDriveThumbnailUrl(), GridMediaFallback(), ImagePreviewWithFallback(), MediaPreview(), VideoGridThumbnail(), areIdListsEqual(), buildPublicAlbumHref(), getAdminGridPreviewUrl() (+30 more)
 
-### Community 5 - "Auth Login Logout"
-Cohesion: 0.09
-Nodes (38): isNonEmptyString(), isRecord(), POST(), POST(), GET(), credentialsSchema, { handlers, auth, signIn, signOut }, LoginLockoutError (+30 more)
+### Community 5 - "login-throttle.ts"
+Cohesion: 0.20
+Nodes (20): isNonEmptyString(), isRecord(), POST(), isValidAdminKey(), clearLoginFailures(), getClientIp(), getLoginThrottleClientIp(), getLoginThrottleEmail() (+12 more)
 
 ### Community 6 - "Catch-all API Proxy"
-Cohesion: 0.13
-Nodes (34): DELETE(), GET(), getHandlerResponse(), PATCH(), POST(), PUT(), RouteContext, forgotPasswordSchema (+26 more)
+Cohesion: 0.17
+Nodes (29): POST(), schema, forgotPasswordSchema, POST(), googleSchema, POST(), POST(), resetPasswordSchema (+21 more)
 
 ### Community 7 - "Unclothy Task Queue"
-Cohesion: 0.09
-Nodes (43): getUnclothyQuotaPeriod(), isUnclothyQuotaUnlimited(), advanceRunningTask(), assertCanReserveMonthlyQuota(), autoRetryTask(), bumpPercent(), computeBackoffMs(), CreatedPhotoSummary (+35 more)
+Cohesion: 0.08
+Nodes (49): dynamic, GET(), getWorkerRequestSource(), handleWorker(), hasValidAdminAuthorization(), hasValidCronAuthorization(), POST(), runtime (+41 more)
 
 ### Community 8 - "Gallery Admin Pages"
-Cohesion: 0.10
-Nodes (35): GalleryAlbumsPage(), GalleryArrangePage(), GalleryMediaPage(), areIdListsEqual(), getPhotoSortTime(), fetchJson(), normalizeAlbumForm(), toRequestError() (+27 more)
+Cohesion: 0.12
+Nodes (34): GalleryAlbumsPage(), Task 4: Abortable local uploads, Integration, fetchJson(), normalizeAlbumForm(), toRequestError(), uploadFormDataWithProgress(), chunkArray() (+26 more)
 
 ### Community 9 - "Account Users Register"
-Cohesion: 0.11
-Nodes (32): PATCH(), updateAccountSchema, createUserSchema, POST(), POST(), registrationSchema, configureCloudinary(), isFile() (+24 more)
+Cohesion: 0.07
+Nodes (39): PATCH(), updateAccountSchema, GET(), runtime, createUserSchema, GET(), POST(), POST() (+31 more)
 
-### Community 10 - "Gallery CMS Shell"
-Cohesion: 0.09
-Nodes (24): GalleryAlbumMovePicker(), getAlbumCount(), getAlbumSortTime(), resolveAlbumCoverUrl(), GalleryCmsHeader(), GalleryCmsModal(), GalleryCmsShell(), defaultDensityOptions (+16 more)
+### Community 10 - "GalleryMediaPanel.jsx"
+Cohesion: 0.07
+Nodes (48): GalleryArrangePage(), GalleryMediaPage(), ConfirmModal(), detectProfileLinkPlatform(), GalleryCmsHeader(), GalleryCmsModal(), GalleryCmsShell(), GalleryMediaFilterModal() (+40 more)
 
 ### Community 11 - "UI Pagination Buttons"
-Cohesion: 0.12
-Nodes (28): buttonVariants, Pagination(), PaginationContent(), PaginationEllipsis(), PaginationItem(), PaginationLink(), PaginationLinkProps, PaginationNext() (+20 more)
+Cohesion: 0.09
+Nodes (38): Pagination(), PaginationContent(), PaginationItem(), PaginationLink(), PaginationLinkProps, PaginationNext(), PaginationPrevious(), defaultNavigation (+30 more)
 
 ### Community 12 - "Immersive Portfolio About"
-Cohesion: 0.10
-Nodes (28): splitAboutHighlightPoints(), About(), AboutSection(), CertificatesSection(), CtaLink(), cx(), fetcher(), formatDate() (+20 more)
+Cohesion: 0.16
+Nodes (30): AboutSection(), CertificatesSection(), ContactSection(), CtaLink(), cx(), fetcher(), Footer(), formatDate() (+22 more)
 
 ### Community 13 - "UI Card Table"
-Cohesion: 0.11
-Nodes (30): Card(), CardAction(), CardContent(), CardDescription(), CardFooter(), CardHeader(), CardTitle(), Table() (+22 more)
+Cohesion: 0.10
+Nodes (33): Card(), CardAction(), CardContent(), CardDescription(), CardFooter(), CardHeader(), CardTitle(), PaginationEllipsis() (+25 more)
 
 ### Community 14 - "Neo Editorial Portfolio"
-Cohesion: 0.12
-Nodes (29): CertificatesSection(), CtaLink(), cx(), DeviceMock(), displayLabel(), fetcher(), formatDate(), formatExperienceYears() (+21 more)
+Cohesion: 0.15
+Nodes (35): AboutSection(), CertificatesSection(), ContactSection(), CtaLink(), cx(), DeviceMock(), displayLabel(), fetcher() (+27 more)
 
-### Community 15 - "Gallery Confirm Dialogs"
-Cohesion: 0.12
-Nodes (20): ConfirmModal(), buttonStyles, createEmptyAlbumForm(), GalleryAlbumPicker(), GalleryEmptyState(), GalleryPageHeader(), galleryPageMeta, GalleryPanelCard() (+12 more)
+### Community 15 - "lucide-react"
+Cohesion: 0.14
+Nodes (11): defaultDensityOptions, defaultFilterOptions, sortOptions, GALLERY_SIDEBAR_COLLAPSED_KEY, buttonStyles, createEmptyAlbumForm(), galleryPageMeta, ghostButtonStyles (+3 more)
 
 ### Community 16 - "Certificate Extraction"
-Cohesion: 0.09
-Nodes (22): certificateExtractionPrompt, certificateExtractionSchema, extractCertificateFieldsFromAsset(), normalizeDateString(), normalizeOptionalText(), defaultNavigation, isAnchorOrSafeHttpUrl(), isSafeHttpUrl() (+14 more)
+Cohesion: 0.11
+Nodes (15): GET(), UpdateRequestPayload, ensureSiteContentForProfile(), isAnchorOrSafeHttpUrl(), aboutSchema, contactSchema, galleryCmsPreferencesSchema, heroSchema (+7 more)
 
 ### Community 17 - "TypeScript Config"
-Cohesion: 0.06
-Nodes (31): dom, dom.iterable, esnext, .next/dev/types/**/*.ts, next-env.d.ts, .next/types/**/*.ts, node_modules, **/*.ts (+23 more)
+Cohesion: 0.09
+Nodes (21): compilerOptions, allowJs, baseUrl, esModuleInterop, ignoreDeprecations, incremental, isolatedModules, jsx (+13 more)
 
 ### Community 18 - "Blog Showcase Images"
 Cohesion: 0.08
 Nodes (32): Author dawid, jonderecknifas, Author test, Express.js, Blog feed list view with post cards, Fullstack Blog App promotional showcase, Blog Header, Header with MyBlog brand plus Login and Register (+24 more)
 
 ### Community 19 - "Drive Import Move"
-Cohesion: 0.08
-Nodes (26): parseId(), POST(), RouteContext, parseId(), POST(), RouteContext, RouteContext, hasModuleActionAccess() (+18 more)
+Cohesion: 0.10
+Nodes (25): extractTaskOutput(), fetchOutputBytesFromUrl(), findFirstString(), formatCaptionTimestamp(), mimeToExtension(), POST(), RouteContext, stripDataUriPrefix() (+17 more)
 
-### Community 20 - "Admin Upload Settings"
+### Community 20 - "IntegrationsSettingsSection.jsx"
 Cohesion: 0.15
-Nodes (20): AdminSectionHeader(), AdminStatusBadge(), ImageUpload(), ImageUploadProps, UploadResult, emptyState, TextField(), emptySecurity (+12 more)
+Nodes (19): GalleryAdminLayout(), AdminIntegrationsPage(), PortfolioAdminLayout(), AdminSecurityPage(), AdminStatusBadge(), FieldErrorText(), requirePageModuleAccess(), emptyState (+11 more)
 
 ### Community 21 - "Unclothy Task Notifier"
 Cohesion: 0.17
-Nodes (26): UnclothyTaskNotifier(), buildSnapshot(), cancelActive(), cancelTask(), clearQueue(), deriveTaskState(), emitChange(), enqueue() (+18 more)
+Nodes (30): UnclothyTaskNotifier(), buildSnapshot(), cancelActive(), cancelTask(), clearQueue(), deriveTaskState(), emitChange(), enqueue() (+22 more)
 
 ### Community 22 - "Minimalist Portfolio Certs"
-Cohesion: 0.11
-Nodes (21): compareCertificatesByIssuedAtDesc(), isPdfAssetUrl(), toTimestamp(), Certificates(), cx(), Experience(), fetcher(), formatDate() (+13 more)
+Cohesion: 0.13
+Nodes (38): splitAboutHighlightPoints(), About(), AboutHighlightCard(), AboutHighlightDeck(), buildFloatingSocialLinks(), CertificateCard(), Certificates(), Contact() (+30 more)
 
 ### Community 23 - "Editorial Bento Portfolio"
-Cohesion: 0.14
-Nodes (27): toCloudinaryPdfPreviewUrl(), Certificates(), CtaLink(), cx(), EditorialBentoPortfolio(), fetcher(), Footer(), formatExperienceYears() (+19 more)
+Cohesion: 0.20
+Nodes (30): isSafeHttpUrl(), About(), Certificates(), Contact(), CtaLink(), cx(), EditorialBentoPortfolio(), fetcher() (+22 more)
 
 ### Community 24 - "Gallery Settings Certificates"
-Cohesion: 0.13
-Nodes (21): GET(), normalizeCertificatePayload(), normalizeOptionalText(), parseId(), PUT(), RouteContext, GET(), GET() (+13 more)
+Cohesion: 0.11
+Nodes (33): GET(), normalizeCertificatePayload(), normalizeOptionalText(), parseId(), PUT(), RouteContext, buildPortfolioInput(), fallbackSummary() (+25 more)
 
-### Community 25 - "Public Gallery Album"
-Cohesion: 0.12
-Nodes (23): VideoPoster(), AlbumDetailPage(), buildGalleryMediaUrl(), createDefaultSplitPinchState(), createDefaultSplitZoomState(), densityGridMap, fetchJson(), findNextIndexByType() (+15 more)
-
-### Community 26 - "Package Dependencies"
+### Community 25 - "gallery/[slug]/page.jsx"
 Cohesion: 0.07
-Nodes (27): @auth/prisma-adapter, @base-ui/react, @dnd-kit/core, @dnd-kit/utilities, @neondatabase/auth, next-cloudinary, openai, dependencies (+19 more)
+Nodes (55): AlbumDetailPage(), buildGalleryMediaUrl(), buildViewerSessionUrl(), createDefaultSplitPinchState(), createDefaultSplitZoomState(), densityGridMap, densityToSkeletonColumns, fetchJson() (+47 more)
 
-### Community 27 - "Admin DataTable Hooks"
-Cohesion: 0.15
-Nodes (19): DataTable(), dateFormatter, formatDate(), DeleteDialog(), buildPayload(), buildRequestConfig(), defaultFormState(), fetcher() (+11 more)
+### Community 26 - "dependencies"
+Cohesion: 0.05
+Nodes (43): dependencies, archiver, @auth/prisma-adapter, @aws-sdk/client-s3, @aws-sdk/s3-request-presigner, @base-ui/react, cheerio, class-variance-authority (+35 more)
+
+### Community 27 - "PortfolioCertificatesArrangeTable.jsx"
+Cohesion: 0.14
+Nodes (26): AdminListPagination(), getPagedSlice(), AdminSectionHeader(), DataTable(), dateFormatter, formatDate(), DeleteDialog(), FormDialog() (+18 more)
 
 ### Community 28 - "Unclothy Provider Settings"
 Cohesion: 0.17
 Nodes (25): buildUnclothyProviderKeyByUiKey(), buildUnclothyProviderSettingsPayload(), compareUnclothyEnumKey(), defaultProviderKeyByUiKey, enumAliases, expandUnclothyProviderSettingsAliases(), getUnclothyOptionsForUiKey(), isAutomaticUnclothyAgeOption() (+17 more)
 
-### Community 29 - "Admin Settings Defaults"
-Cohesion: 0.15
-Nodes (22): GET(), PUT(), SettingsPayload, defaultAdminIntegrations, defaultAdminSecurity, defaultRoleModuleAccess, AdminAuditEventPayload, AdminSecurityUpdate (+14 more)
+### Community 29 - "admin-settings.ts"
+Cohesion: 0.07
+Nodes (44): GET(), PUT(), SettingsPayload, defaultAdminIntegrations, defaultAdminSecurity, defaultAdminSettings, ADMIN_MODULE_IDS, ADMIN_MODULES (+36 more)
 
 ### Community 30 - "DevDependencies Tooling"
-Cohesion: 0.08
-Nodes (25): autoprefixer, eslint, eslint-config-next, devDependencies, autoprefixer, eslint, eslint-config-next, playwright (+17 more)
+Cohesion: 0.13
+Nodes (15): devDependencies, autoprefixer, eslint, eslint-config-next, neon, @neon/config, playwright, png-to-ico (+7 more)
 
 ### Community 31 - "Gallery Service Contracts"
-Cohesion: 0.13
-Nodes (3): AlbumCreateInput, AlbumUpdateInput, GalleryService
+Cohesion: 0.11
+Nodes (5): AlbumCreateInput, AlbumUpdateInput, GallerySort, AlbumRecord, galleryService
 
-### Community 32 - "Admin Users Forms"
-Cohesion: 0.18
-Nodes (14): AdminUsersClient(), formatDate(), roleOptions, FormDialog(), FieldErrorText(), FormErrorSummary(), ApiFormError, clearFieldErrors() (+6 more)
+### Community 32 - "normalizeFormError"
+Cohesion: 0.20
+Nodes (20): AdminUsersPage(), AdminAccountClient(), AdminBusyButton(), variants, AdminUsersClient(), formatDate(), roleOptions, StatusBadge() (+12 more)
 
 ### Community 33 - "Album Defaults Tasks"
-Cohesion: 0.26
-Nodes (20): GET(), makeDefaultsKey(), parseAlbumId(), PUT(), GET(), loadProviderEnumAllowlist(), POST(), GET() (+12 more)
+Cohesion: 0.13
+Nodes (36): GET(), makeDefaultsKey(), parseAlbumId(), PUT(), GET(), GET(), loadProviderEnumAllowlist(), POST() (+28 more)
 
-### Community 34 - "Public Gallery Views"
-Cohesion: 0.20
-Nodes (22): AlbumStats(), attachAlbumMediaCounts(), buildGalleryMediaUrl(), buildTitleLines(), CinematicGalleryView(), CompactGalleryView(), fetchJson(), GalleryFooter() (+14 more)
+### Community 34 - "app/gallery/page.jsx"
+Cohesion: 0.11
+Nodes (39): AlbumCover(), CinematicAlbumDeck(), DeckCard(), formatAlbumMediaCount(), getAlbumMediaCounts(), joinClassNames(), paintDeck(), resolveAlbumCoverPhoto() (+31 more)
 
 ### Community 35 - "Contact Form Clients"
-Cohesion: 0.21
-Nodes (20): AdminAccountClient(), normalizeFormError(), parseErrorResponse(), Contact(), initialForm, sanitizeInput(), Contact(), ContactSection() (+12 more)
+Cohesion: 0.27
+Nodes (13): Contact(), initialForm, sanitizeInput(), Success(), emitChange(), getSnapshot(), listeners, setLoading() (+5 more)
 
 ### Community 37 - "Shadcn Components Config"
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
-### Community 38 - "Admin Page Layouts"
-Cohesion: 0.17
-Nodes (16): AdminAccountPage(), AdminDashboardPage(), AdminSettingsLayout(), PrivateGalleryLayout(), getEffectiveRoleModuleAccess(), ADMIN_ROLES, canDeleteContent(), canManageGlobalSettings() (+8 more)
+### Community 38 - "mobile/session.ts"
+Cohesion: 0.06
+Nodes (56): AdminAccountPage(), AdminDashboardPage(), AdminSettingsLayout(), GET(), RouteContext, GET(), POST(), schema (+48 more)
 
 ### Community 39 - "Admin Shell Topbar"
-Cohesion: 0.16
-Nodes (11): AdminBreadcrumbs(), getLabel(), segmentLabels, AdminShell(), AdminTopbar(), pageTitles, adminNavigationSections, filterAdminNavigationSections() (+3 more)
+Cohesion: 0.15
+Nodes (18): Established patterns (keep these), AdminLayout(), AdminBreadcrumbs(), getLabel(), segmentLabels, AdminShell(), AdminSidebarSkeleton(), AccountAvatar() (+10 more)
 
 ### Community 40 - "Unclothy App Tasks"
 Cohesion: 0.20
 Nodes (19): dynamic, extractProviderStatus(), extractProviderTaskId(), findFirstString(), getResult(), hasOutput(), isCompletedStatus(), isFailedStatus() (+11 more)
 
-### Community 41 - "Module Access Auth"
-Cohesion: 0.12
-Nodes (18): ADMIN_MODULE_IDS, ADMIN_MODULES, AdminModuleId, CONFIGURABLE_ACCESS_ROLES, ConfigurableAccessRole, fullModuleActionAccess(), getRoleModuleAccess(), getSuperAdminModuleAccess() (+10 more)
+### Community 41 - "admin-session.ts"
+Cohesion: 0.15
+Nodes (26): POST(), GET(), POST(), 2026-10-27, ADMIN_ACCESS_GRANT_COOKIE, ADMIN_SESSION_COOKIE, base64UrlDecode(), base64UrlEncode() (+18 more)
 
 ### Community 42 - "Portfolio Admin App"
-Cohesion: 0.14
-Nodes (4): PortfolioAdminWorkspace(), sectionMap, portfolioResources, SiteContentSection()
+Cohesion: 0.19
+Nodes (10): PortfolioCertificatesPage(), PortfolioExperiencePage(), PortfolioHomepagePage(), PortfolioManagePage(), PortfolioProjectsPage(), PortfolioSkillsPage(), PortfolioThemePage(), PortfolioAdminWorkspace() (+2 more)
 
-### Community 43 - "Profile App API"
-Cohesion: 0.15
-Nodes (16): GET(), GET(), parseId(), PUT(), RouteContext, GET(), GET(), RouteContext (+8 more)
+### Community 43 - "auth/session.ts"
+Cohesion: 0.09
+Nodes (37): POST(), requestSchema, buildErrorResponse(), GET(), RouteContext, GET(), GET(), parseId() (+29 more)
 
 ### Community 44 - "PWA Source Assets"
-Cohesion: 0.16
-Nodes (12): isIosSafari(), isMobileViewport(), isStandaloneDisplay(), PwaInstallPrompt(), REALTIME_EVENT, REALTIME_SIGNAL_KEY, App(), fetcher() (+4 more)
+Cohesion: 0.22
+Nodes (12): HomePage(), PublicProfilePage(), REALTIME_EVENT, REALTIME_SIGNAL_KEY, react-dom, App(), fetcher(), normalizeHighlights() (+4 more)
 
 ### Community 45 - "Gallery Unclothy Tasks"
-Cohesion: 0.19
-Nodes (16): getUnclothyGenerationModeLabel(), clampPercent(), formatDuration(), formatGeneratedAt(), GalleryUnclothyTasksPanel(), getAlbumLabel(), getModeFirstLabel(), getShortSourceLabel() (+8 more)
+Cohesion: 0.22
+Nodes (18): getUnclothyGenerationModeLabel(), GalleryTasksInspectorPanel(), clampPercent(), formatDuration(), formatGeneratedAt(), GalleryUnclothyTasksPanel(), getAlbumLabel(), getModeFirstLabel() (+10 more)
 
 ### Community 46 - "Portfolio Source Assets"
 Cohesion: 0.13
 Nodes (20): Airbnb brand logo and pink-red wordmark, Horizontal category filter bar (Beach, Windmills, Modern, Countryside, Pools, Islands, Lake, Skiing, Castles, Caves, Camping, Arctic, Desert, Barns, Lux), Favorite heart icon on listing cards, Fullstack Airbnb Clone, Header navigation with logo, search, and user menu, Listing Europe Germany Camping Airstream $50 night, Listing Europe France Barns $200 night, Listing Americas Mexico Desert $200 night (+12 more)
 
-### Community 47 - "Admin Media Scraper"
-Cohesion: 0.16
-Nodes (11): GalleryAdminLayout(), AdminIntegrationsPage(), AdminMediaScraperPage(), AdminNavigationPage(), PortfolioAdminLayout(), AdminSecurityPage(), AdminUsersPage(), requirePageModuleAccess() (+3 more)
+### Community 47 - "MediaScraperPanel.jsx"
+Cohesion: 0.60
+Nodes (4): AdminMediaScraperPage(), formatBytes(), MediaScraperPanel(), parseFilenameFromContentDisposition()
 
 ### Community 48 - "Auth Admin App"
-Cohesion: 0.19
-Nodes (12): AdminLoginPage(), getStoredCallbackTarget(), Notice(), parseJson(), Notice(), parseJson(), RegisterPage(), AuthDivider() (+4 more)
+Cohesion: 0.29
+Nodes (13): AdminLoginPage(), AuthField(), getStoredCallbackTarget(), Notice(), parseJson(), AuthField(), Notice(), parseJson() (+5 more)
 
-### Community 49 - "Unclothy Server Lib"
-Cohesion: 0.21
-Nodes (17): GET(), isSuperAdmin(), buildUrl(), createUnclothyTask(), getApiKey(), getUnclothyCredits(), getUnclothyTaskSettings(), HTTP_STATUS_TEXT (+9 more)
+### Community 49 - "AdminPageSkeleton.jsx"
+Cohesion: 0.22
+Nodes (14): AdminLoading(), AdminDashboardShortcutsSkeleton(), AdminMetricCardSkeleton(), AdminOverviewCardSkeleton(), AdminTopbarSkeleton(), AdminPageSkeleton(), GenericSectionSkeleton(), OverviewCardGridSkeleton() (+6 more)
 
-### Community 50 - "Neon Auth Migration"
-Cohesion: 0.17
-Nodes (16): buildNeonMigrationAudit(), deriveLocalStatus(), findNormalizedEmailDuplicates(), getNeonDirectorySource(), listNeonDirectoryUsers(), LocalAlbumCountRow, LocalDuplicateRow, LocalPhotoCountRow (+8 more)
+### Community 50 - "object-storage.ts"
+Cohesion: 0.06
+Nodes (53): buildNeonMigrationAudit(), deriveLocalStatus(), findNormalizedEmailDuplicates(), getNeonDirectorySource(), listNeonDirectoryUsers(), LocalAlbumCountRow, LocalDuplicateRow, LocalPhotoCountRow (+45 more)
 
 ### Community 51 - "Admin Site Config"
-Cohesion: 0.13
-Nodes (8): formatCountdown(), formatDateTime(), formatRotationOptionLabel(), getThemeTitle(), isThemeMode(), ROTATION_INTERVAL_OPTIONS, SiteConfigSection(), themeTitleMap
+Cohesion: 0.19
+Nodes (22): revalidatePublicData(), fetcher(), withFieldError(), ActionButton(), ClassicPreview(), EditorialBentoPreview(), formatCountdown(), formatDateTime() (+14 more)
 
 ### Community 52 - "Data Source Assets"
 Cohesion: 0.14
@@ -445,9 +434,9 @@ Nodes (19): Analyze Data to Answer Questions, Ask Questions to Make Data-Driven 
 Cohesion: 0.11
 Nodes (18): @base-ui/react/button, @base-ui/react/dialog, @base-ui/react/merge-props, @base-ui/react/use-render, Button, class-variance-authority, ClassValue, CldUploadWidgetProps (+10 more)
 
-### Community 54 - "Google Drive Auth"
-Cohesion: 0.16
-Nodes (16): GET(), buildErrorResponse(), GET(), RouteContext, getSelfAccount(), getGoogleDriveAccessTokenForUser(), getGoogleDriveAccountForUser(), getGoogleProfileForUser() (+8 more)
+### Community 54 - "canAccessAdminModuleAction"
+Cohesion: 0.10
+Nodes (42): GET(), createForbiddenResponse(), driveAdapter, GET(), createForbiddenResponse(), DELETE(), GET(), POST() (+34 more)
 
 ### Community 55 - "Genio Portfolio Assets"
 Cohesion: 0.14
@@ -455,119 +444,119 @@ Nodes (18): AI Chatbot Content Tool, Genio Ai, Floating Chat Support Widget, Fre
 
 ### Community 56 - "UI UX Pro Max Skill"
 Cohesion: 0.12
-Nodes (17): Accessibility (CRITICAL), Design System First Workflow, html-tailwind Default Stack, Master + Overrides Pattern, Priority-Based Rule Categories, ui-ux-pro-max search.py CLI, Touch & Interaction (CRITICAL), UI/UX Pro Max Design Intelligence (+9 more)
+Nodes (14): Accessibility (CRITICAL), html-tailwind Default Stack, ui-ux-pro-max search.py CLI, Touch & Interaction (CRITICAL), UI/UX Pro Max Design Intelligence, Netlify, Tailwind CSS, jonderecknifas@gmail.com (+6 more)
 
-### Community 57 - "Config Site App"
-Cohesion: 0.25
-Nodes (16): ConfigPayload, dynamic, extractConfigPayload(), GET(), getRotationStateMap(), getRotationStateMapFromIntegrations(), normalizeSiteConfig(), parseIsoMs() (+8 more)
+### Community 57 - "site-config/route.ts"
+Cohesion: 0.08
+Nodes (47): ConfigPayload, dynamic, extractConfigPayload(), GET(), getRotationStateMap(), getRotationStateMapFromIntegrations(), normalizeSiteConfig(), parseIsoMs() (+39 more)
 
-### Community 58 - "Profile Lib Auth"
-Cohesion: 0.24
-Nodes (12): defaultAdminSettings, AUTH_ROLE_ORDER, LEGACY_PRIMARY_PROFILE_ID, LEGACY_PRIMARY_PROFILE_SLUG, LEGACY_PRIMARY_USER_ID, ensurePrimaryProfile(), getPrimaryProfile(), syncPrimaryProfileContactEmail() (+4 more)
+### Community 58 - "SortableMediaGrid.jsx"
+Cohesion: 0.19
+Nodes (14): areItemOrdersEqual(), getPointFromEvent(), LG_GRID_COL_CLASS, MOBILE_GRID_COL_CLASS, moveSelectedBlock(), moveSingleItem(), OverlayCard, SM_GRID_COL_CLASS (+6 more)
 
-### Community 59 - "Gallery Download App"
-Cohesion: 0.15
-Nodes (13): GET(), parseId(), RouteContext, runtime, GET(), parseId(), RouteContext, runtime (+5 more)
+### Community 59 - "core.py"
+Cohesion: 0.16
+Nodes (3): detect_domain(), _load_csv(), search()
 
 ### Community 60 - "Gallery Media Admin"
-Cohesion: 0.23
-Nodes (14): downloadFromApi(), DownloadResult, parseFilenameFromContentDisposition(), triggerBlobDownload(), createMediaFallbackFilename(), createSnapshotFilename(), DEFAULT_VIDEO_STATE, formatTime() (+6 more)
+Cohesion: 0.18
+Nodes (15): 2026-09-12, 2026-10-13, 2026-10-20, 2026-11-02, 2026-12-24, Dev log, createSnapshotFilename(), DEFAULT_VIDEO_STATE (+7 more)
 
 ### Community 61 - "Gallery Downloads Lib"
-Cohesion: 0.23
-Nodes (15): buildAlbumZipFilename(), buildPhotoDownloadFilename(), createAlbumZipStream(), fetchPhotoDownload(), FetchResult, fetchWithTimeoutAndRetry(), getCloudinaryConfig(), getExtensionFromMime() (+7 more)
+Cohesion: 0.19
+Nodes (16): buildPhotoDownloadFilename(), createAlbumZipStream(), fetchPhotoDownload(), FetchResult, fetchWithTimeoutAndRetry(), getCloudinaryConfig(), getExtensionFromMime(), getExtensionFromName() (+8 more)
 
 ### Community 62 - "MongoDB Source Assets"
 Cohesion: 0.18
 Nodes (16): MongoDB Brand Identity, Database technology brand mark asset, Charcoal Wordmark Color, Dual-Tone Green Palette, Vertical stylized leaf emblem, Green Leaf Icon, Leaf Stem Tip, MongoDB Official Logo (+8 more)
 
-### Community 63 - "Drive Google Admin"
-Cohesion: 0.27
-Nodes (13): createForbiddenResponse(), driveAdapter, GET(), createForbiddenResponse(), DELETE(), GET(), POST(), GET() (+5 more)
+### Community 63 - "design_system.py"
+Cohesion: 0.19
+Nodes (5): _detect_page_type(), format_master_md(), format_page_override_md(), _generate_intelligent_overrides(), persist_design_system()
 
 ### Community 64 - "Auth Neon Session"
-Cohesion: 0.25
-Nodes (12): GET(), isNeonAuthConfigured(), deriveLocalUserState(), NeonSessionResolutionState, normalizeEmail(), ResolvedNeonLocalUser, syncNeonSessionToLocalUser(), AuthenticatedActor (+4 more)
+Cohesion: 0.24
+Nodes (11): GET(), GET(), isNeonAuthConfigured(), deriveLocalUserState(), NeonSessionResolutionState, normalizeEmail(), ResolvedNeonLocalUser, resolveSessionProfile() (+3 more)
 
 ### Community 65 - "Badge Switch Components"
-Cohesion: 0.15
-Nodes (8): Badge(), badgeVariants, Switch(), Textarea(), Badge(), badgeVariants, Switch, Textarea
+Cohesion: 0.17
+Nodes (9): Badge(), badgeVariants, Textarea(), class-variance-authority, @radix-ui/react-switch, Badge(), badgeVariants, buttonVariants (+1 more)
 
 ### Community 66 - "Settings Unclothy Test"
-Cohesion: 0.13
+Cohesion: 0.11
 Nodes (14): camelPayload, camelProviderKeyByUiKey, invalidAge, invalidEnum, liveHyphenatedSettingsEnums, openApiCamelCaseSettingsEnums, payload, providerKeyByUiKey (+6 more)
 
 ### Community 67 - "Gallery Workspace Admin"
-Cohesion: 0.24
-Nodes (9): GalleryWorkspacePage(), GalleryAdminWorkspace(), workspaceTabCards, GalleryMobileWorkspaceNav(), buildGalleryRouteHref(), buildGalleryWorkspaceHref(), galleryWorkspaceLegacyTabs, galleryWorkspaceTabs (+1 more)
+Cohesion: 0.27
+Nodes (10): GalleryWorkspacePage(), GalleryAdminWorkspace(), WorkspaceTabCard(), workspaceTabCards, GalleryMobileWorkspaceNav(), buildGalleryRouteHref(), buildGalleryWorkspaceHref(), galleryWorkspaceLegacyTabs (+2 more)
 
 ### Community 68 - "Cloudflare Unclothy Worker"
-Cohesion: 0.21
+Cohesion: 0.23
 Nodes (12): CloudflareApiEnvelope, CloudflareApiErrorEntry, CloudflareSchedule, CloudflareUnclothyWorkerSyncError, CloudflareUnclothyWorkerSyncResult, extractCloudflareMessages(), logControl(), putCloudflareWorkerSchedules() (+4 more)
 
 ### Community 69 - "Dialog UI Components"
-Cohesion: 0.22
-Nodes (9): Button, buttonVariants, DialogContent, DialogDescription, DialogFooter(), DialogHeader(), DialogOverlay, DialogTitle (+1 more)
+Cohesion: 0.40
+Nodes (6): AdminLoginDialog(), DialogContent, DialogDescription, DialogHeader(), DialogOverlay, DialogTitle
 
 ### Community 70 - "Snapshot Gallery Enhance"
-Cohesion: 0.24
-Nodes (12): allowedSnapshotMimeTypes, enhanceSnapshotLocally(), isAllowedSnapshotBuffer(), isOpenAiModerationBlocked(), isOpenAiUnavailable(), maxDuration, parseId(), POST() (+4 more)
+Cohesion: 0.26
+Nodes (11): allowedSnapshotMimeTypes, enhanceSnapshotLocally(), isAllowedSnapshotBuffer(), isOpenAiModerationBlocked(), isOpenAiUnavailable(), maxDuration, parseId(), POST() (+3 more)
 
-### Community 71 - "App Site Branding"
-Cohesion: 0.33
-Nodes (10): clampSize(), GET(), runtime, clampDimension(), GET(), runtime, BRAND_BACKGROUND_COLOR, BRAND_THEME_COLOR (+2 more)
+### Community 71 - "auth.ts"
+Cohesion: 0.17
+Nodes (8): credentialsSchema, handlers, LoginLockoutError, LoginRetriesWarningError, signIn, signOut, GOOGLE_DRIVE_LINK_COOKIE, @auth/prisma-adapter
 
-### Community 72 - "Pwa Persistence Components"
-Cohesion: 0.24
-Nodes (8): metadata, viewport, PwaRegistration(), getNavigationType(), isPersistentRoute(), isProtectedRoute(), isSafeInternalPath(), PwaRoutePersistence()
+### Community 72 - "layout.js"
+Cohesion: 0.11
+Nodes (24): metadata, RootLayout(), viewport, Loading(), ToolsLoading(), dynamic, metadata, ToolsPage() (+16 more)
 
-### Community 73 - "Gallery Admin Batch"
-Cohesion: 0.27
-Nodes (9): GalleryBatchProgressCard(), truncateFileName(), truncateText(), GalleryBatchResultSummary(), truncateFileName(), truncateText(), emptyDriveConnection, GalleryDriveImportSection() (+1 more)
+### Community 73 - "GalleryImportPanel.jsx"
+Cohesion: 0.06
+Nodes (54): AdminHint(), TONE_ICONS, AdminRefreshButton(), File map, Global Constraints, Google Drive Import UX + Blocking Upload Modal Implementation Plan, Plan self-review, Task 1: `AdminHint` shared component (+46 more)
 
 ### Community 74 - "Generate Icons Mjs"
-Cohesion: 0.21
-Nodes (12): buildSquarePng(), __dirname, __filename, main(), parseHexColor(), pngToIcoModule, publicDir, repoRoot (+4 more)
+Cohesion: 0.11
+Nodes (16): __dirname, __filename, nextConfig, png-to-ico, buildSquarePng(), __dirname, __filename, main() (+8 more)
 
 ### Community 75 - "Src Assets Graphql"
 Cohesion: 0.35
 Nodes (13): API Query Language Brand Mark, Solid Black Background, GraphQL, Hexagonal Graph Mark, Inner Equilateral Triangle, GraphQL Official Logo, Bottom Vertex Node, Bottom-Left Vertex Node (+5 more)
 
-### Community 76 - "Gallery Album Src"
-Cohesion: 0.17
-Nodes (8): GallerySort, AlbumDownloadRecord, albumInclude, AlbumPhotoActivityRecord, AlbumRecord, duplicatePhotoSelect, photoSelect, resolvePhotoOrderBy()
+### Community 76 - "galleryRepository.ts"
+Cohesion: 0.22
+Nodes (7): AlbumDownloadRecord, albumInclude, AlbumMediaBreakdown, AlbumPhotoActivityRecord, duplicatePhotoSelect, isAlbumCoverCandidate(), photoSelect
 
-### Community 77 - "Unclothy Admin Task"
-Cohesion: 0.27
-Nodes (10): extractTaskOutput(), fetchOutputBytesFromUrl(), findFirstString(), formatCaptionTimestamp(), mimeToExtension(), POST(), RouteContext, stripDataUriPrefix() (+2 more)
+### Community 77 - "RequestValidationError"
+Cohesion: 0.10
+Nodes (34): After Vercel env is set, Neon Object Storage (dual-provider), Optional later (Phase 2 — not scheduled), Project, Provision bucket + credentials, Status / decision (2026-10-14), createProviderTask(), fetchGoogleDriveImageBytes() (+26 more)
 
 ### Community 78 - "Src Assets Certificates"
 Cohesion: 0.27
 Nodes (12): UC Davis Coursera Course Certificate - Data Wrangling, Analysis and AB Testing with SQL, Coursera Course Certificate seal - Education for Everyone, Coursera, Data Wrangling, Analysis and AB Testing with SQL, March 31, 2023, Jon Dereck Nifas, Katrina Glaeser, Senior Data Scientist at OpenSpace.ai; Instructor, Division of Continuing and Professional Education (+4 more)
 
-### Community 79 - "Gallery Admin Prisma"
-Cohesion: 0.25
-Nodes (8): isVideoMime(), POST(), processOne(), requestSchema, globalForPrisma, prisma, isNsfwModerationConfigured(), MoveAlbumPhotoResultEntry
+### Community 79 - "SiteContentSection.jsx"
+Cohesion: 0.26
+Nodes (10): cardStyles, contentPadStyles, inputStyles, invalidFieldStyles, metricCardStyles, overviewCardStyles, sectionActionsStyles, sectionHeaderStyles (+2 more)
 
-### Community 80 - "Unclothy Admin Worker"
-Cohesion: 0.29
-Nodes (10): dynamic, GET(), getWorkerRequestSource(), handleWorker(), hasValidAdminAuthorization(), hasValidCronAuthorization(), POST(), runtime (+2 more)
+### Community 80 - "sonner"
+Cohesion: 0.24
+Nodes (10): ALLOWED_TYPES, CertificateAssetUpload(), isAllowedCertificateFile(), FieldInput(), ALLOWED_TYPES, ImageUpload(), ImageUploadProps, 2026-10-14 (+2 more)
 
 ### Community 81 - "Portfolio App API"
-Cohesion: 0.36
-Nodes (10): fallbackSummary(), GET(), normalizeDescriptions(), normalizeTech(), parseId(), PUT(), RouteContext, serializePortfolio() (+2 more)
+Cohesion: 0.42
+Nodes (9): fallbackSummary(), GET(), normalizeDescriptions(), normalizeTech(), parseId(), PUT(), RouteContext, serializePortfolio() (+1 more)
 
 ### Community 82 - "Dialog Components Close"
-Cohesion: 0.18
-Nodes (6): DialogContent(), DialogDescription(), DialogFooter(), DialogHeader(), DialogOverlay(), DialogTitle()
+Cohesion: 0.16
+Nodes (12): Button(), buttonVariants, DialogContent(), DialogDescription(), DialogFooter(), DialogHeader(), DialogOverlay(), DialogPortal() (+4 more)
 
 ### Community 83 - "Swr Lib Vendor"
 Cohesion: 0.27
 Nodes (10): ensureRecord(), Fetcher, Key, listeners, mutate(), notify(), runFetch(), store (+2 more)
 
 ### Community 84 - "Package Auth Neon"
-Cohesion: 0.18
-Nodes (11): scripts, auth:neon:audit, auth:neon:backfill, bootstrap-admin, build, dev, generate:icons, lint (+3 more)
+Cohesion: 0.15
+Nodes (13): scripts, auth:neon:audit, auth:neon:backfill, bootstrap-admin, build, dev, generate:icons, lint (+5 more)
 
 ### Community 85 - "Logo Public 192"
 Cohesion: 0.31
@@ -578,28 +567,20 @@ Cohesion: 0.29
 Nodes (11): Glassy cyan to royal blue color palette, Soft gray drop shadow, Faceted crystalline 3D logo style, Angled gold rectangular bar accent, Metallic gold and yellow color palette, JN interlocking monogram logo (maskable 512), Star-like lens flare highlights, Gold faceted letter J (+3 more)
 
 ### Community 87 - "Tsconfig Seed Lib"
-Cohesion: 0.18
-Nodes (10): lib/**/*.ts, prisma/*.ts, scripts/**/*.ts, ./tsconfig.json, compilerOptions, module, types, extends (+2 more)
+Cohesion: 0.29
+Nodes (6): ./tsconfig.json, compilerOptions, module, types, extends, include
 
-### Community 88 - "Portfolio App API"
-Cohesion: 0.44
-Nodes (9): buildPortfolioInput(), fallbackSummary(), GET(), normalizeDescriptions(), normalizeTech(), POST(), PUT(), serializePortfolio() (+1 more)
+### Community 90 - "PwaInstallPrompt.jsx"
+Cohesion: 0.40
+Nodes (9): dismissForToday(), getTodayKey(), hasInstalledFlag(), isIosSafari(), isMobileViewport(), isStandaloneDisplay(), markInstalled(), PwaInstallPrompt() (+1 more)
 
-### Community 89 - "Loader Universal Components"
-Cohesion: 0.27
-Nodes (6): GlobalLoader(), defaultSteps, UniversalLoader(), UniversalLoaderProps, UniversalLoaderTheme, usePrefersReducedMotion()
-
-### Community 90 - "Admin Auth Lib"
-Cohesion: 0.36
-Nodes (7): canAccessAdminContent(), isAuthorizedMutation(), canMutateContent(), getCurrentUser(), resolveRequestActor(), canAccessAdminContent(), isAuthorizedMutation()
-
-### Community 91 - "Portfolio Lib Themes"
-Cohesion: 0.24
-Nodes (8): DEFAULT_PORTFOLIO_THEME, DEFAULT_PORTFOLIO_THEME_RANDOM_POOL, PORTFOLIO_THEME_IDS, PORTFOLIO_THEMES, defaultAbout, defaultContact, defaultHero, defaultSeo
+### Community 91 - "certificates.ts"
+Cohesion: 0.31
+Nodes (9): CERTIFICATE_SORT_MODES, CertificateSortMode, compareCertificatesByIssuedAtDesc(), compareCertificatesForDisplay(), compareText(), resolveCertificateCardMedia(), sortCertificatesByMode(), toCloudinaryPdfPreviewUrl() (+1 more)
 
 ### Community 92 - "Nsfw Moderation Lib"
-Cohesion: 0.36
-Nodes (9): extractUrlExtension(), isCloudinaryImageUploadUrl(), moderateImageUrlForNsfw(), ModerationPayload, NsfwModerationSummary, resolveRelevantKeys(), SUPPORTED_IMAGE_EXTENSIONS, toCloudinaryJpgUrl() (+1 more)
+Cohesion: 0.27
+Nodes (11): isVideoMime(), processOne(), extractUrlExtension(), isCloudinaryImageUploadUrl(), moderateImageUrlForNsfw(), ModerationPayload, NsfwModerationSummary, resolveRelevantKeys() (+3 more)
 
 ### Community 93 - "Cloudinary Next Widget"
 Cohesion: 0.22
@@ -613,21 +594,25 @@ Nodes (10): Blue Metallic Material, Faceted Metallic 3D Style, Gold Diagonal Bar
 Cohesion: 0.31
 Nodes (10): Coursera, Mar 17, 2023, Jon Dereck Nifas, Online non-credit course, Sadie St. Lawrence, SQL for Data Science, Coursera UC Davis SQL for Data Science Course Certificate, University of California, Davis (+2 more)
 
-### Community 96 - "Google Drive Gallery"
-Cohesion: 0.20
-Nodes (9): ALLOWED_MEDIA_MIME_PREFIXES, GoogleDriveFolderContext, GoogleDriveFolderEntry, GoogleDriveMediaPreviewEntry, GoogleErrorPayload, GoogleFileResponse, GoogleFilesListResponse, ImportedDrivePhoto (+1 more)
+### Community 96 - "googleDriveAdapter.ts"
+Cohesion: 0.12
+Nodes (17): 2026-10-31, ALLOWED_MEDIA_MIME_PREFIXES, createGoogleDriveRequestError(), describeUnreadableDriveFile(), DriveMediaListing, GoogleDriveAdapter, GoogleDriveFolderContext, GoogleDriveFolderEntry (+9 more)
+
+### Community 97 - "Agent guidance"
+Cohesion: 0.22
+Nodes (7): Admin UI, Agent guidance, Dev log, Do not casually change UI/UX, Gallery CMS, Graphify (prefer this first), Responsive rules
 
 ### Community 98 - "Gallery Album Photo"
 Cohesion: 0.42
 Nodes (3): PhotoCreateInput, AlbumPhotoRecord, DuplicatePhotoRecord
 
-### Community 99 - "Admin Dashboard Shortcuts"
-Cohesion: 0.42
-Nodes (8): AdminDashboardShortcuts(), buildDefaultConfig(), DEFAULT_SHORTCUTS, ManageShortcutsModal(), mergeConfig(), moveInArray(), safeParseConfig(), toneClasses()
+### Community 99 - "[...path]/route.ts"
+Cohesion: 0.43
+Nodes (7): DELETE(), GET(), getHandlerResponse(), PATCH(), POST(), PUT(), RouteContext
 
-### Community 100 - "Certificate Role Access"
-Cohesion: 0.36
-Nodes (6): actionLabels, cloneAccess(), roleLabels, RoleModuleAccessMatrix(), CertificateAssetUpload(), handleRequest()
+### Community 100 - "NavigationSettingsSection.jsx"
+Cohesion: 0.17
+Nodes (17): AdminNavigationPage(), buildPayload(), buildRequestConfig(), defaultFormState(), fetcher(), formatForForm(), useAdminData(), ApiFormError (+9 more)
 
 ### Community 101 - "Src Assets Certificates"
 Cohesion: 0.33
@@ -645,9 +630,9 @@ Nodes (9): Stylized Two-Tone Green Leaf Icon, Light and Dark Green Leaf Color Pa
 Cohesion: 0.31
 Nodes (9): JavaScript, JS lettering inside hexagon, Letter J merged with hexagon border, Standalone letter S, Lime green hexagonal frame, Lime green on black palette (#83CD29), Node.js official logo, Node.js JavaScript runtime (+1 more)
 
-### Community 105 - "Gallery Media Auth"
-Cohesion: 0.36
-Nodes (7): errorResponse(), GET(), parseId(), RouteContext, runtime, getFallbackGoogleDriveAccount(), getGoogleDriveAccessTokenForUserOrAny()
+### Community 105 - "GalleryMediaGrid.jsx"
+Cohesion: 0.32
+Nodes (7): GalleryMediaGrid(), isVideoMime(), LG_GRID_COL_CLASS, MOBILE_GRID_COL_CLASS, photoIdFromPoint(), SM_GRID_COL_CLASS, XL_GRID_COL_CLASS
 
 ### Community 106 - "Unclothy Worker Cloudflare"
 Cohesion: 0.32
@@ -674,16 +659,16 @@ Cohesion: 0.36
 Nodes (8): Blue academic sash with gold border and PSU lettering, Barong Tagalog (cream embroidered formal shirt), Formal academic graduation portrait, Pangasinan State University, Portfolio hero portrait, Young man waist-up portrait subject, PSU seal (lion, PILIPINAS, 1979), Dark mottled gray studio backdrop
 
 ### Community 112 - "Admin Gallery Card"
-Cohesion: 0.43
-Nodes (5): formatAlbumHint(), GalleryAdminPage(), galleryOverviewCards, AdminMetricCard(), getCurrentProfile()
+Cohesion: 0.26
+Nodes (9): formatAlbumHint(), GalleryAdminPage(), galleryOverviewCards, PortfolioAdminPage(), portfolioOverviewCards, AdminMetricCard(), accentStyles, AdminOverviewCard() (+1 more)
 
 ### Community 113 - "Schema Crud Plan"
 Cohesion: 0.38
-Nodes (7): CRUD Schema Upgrade Plan, Formal Schema for All Editable Sections, isPublished and sortOrder Lifecycle Fields, Portfolio Prisma Model, prisma/schema.prisma, SiteContent Prisma Model, Skills Experience Certificates CRUD
+Nodes (6): CRUD Schema Upgrade Plan, isPublished and sortOrder Lifecycle Fields, Portfolio Prisma Model, prisma/schema.prisma, SiteContent Prisma Model, Skills Experience Certificates CRUD
 
 ### Community 114 - "Unclothy Cron Worker"
 Cohesion: 0.33
-Nodes (7): Cloudflare Unclothy Cron Worker, CRON_SECRET Auth, unclothy:worker-enabled KV Switch, POST /api/admin/integrations/unclothy/tasks, Unclothy Queue Processing, Webhook Plus Cron Fallback, GET /api/admin/integrations/unclothy/worker
+Nodes (6): Cloudflare Unclothy Cron Worker, CRON_SECRET Auth, unclothy:worker-enabled KV Switch, POST /api/admin/integrations/unclothy/tasks, Unclothy Queue Processing, GET /api/admin/integrations/unclothy/worker
 
 ### Community 115 - "Jdn Logo Public"
 Cohesion: 0.43
@@ -717,13 +702,13 @@ Nodes (7): Solid black square background, Next.js React framework brand, .JS suf
 Cohesion: 0.48
 Nodes (7): API Text in Grey, Colon Separator, REST:API Minimalist Logo Graphic, Portfolio Project Badge Asset, REST API, REST Text in Cyan, Plain White Background
 
-### Community 123 - "Admin Portfolio Card"
-Cohesion: 0.40
-Nodes (3): portfolioOverviewCards, accentStyles, AdminOverviewCard()
+### Community 123 - "send-code/route.ts"
+Cohesion: 0.43
+Nodes (5): POST(), isRegisteredSignInEmail(), NeonEmailRow, POST(), sendCodeSchema
 
-### Community 124 - "Package Engines Node"
-Cohesion: 0.33
-Nodes (5): engines, node, name, private, version
+### Community 124 - "package.json"
+Cohesion: 0.07
+Nodes (28): engines, node, name, private, version, autoprefixer, cheerio, clsx (+20 more)
 
 ### Community 125 - "Favicon Metallic Public"
 Cohesion: 0.67
@@ -741,9 +726,9 @@ Nodes (6): Dual-tone orange vertical split (#F06529 / #E34F26), HTML5 official l
 Cohesion: 0.47
 Nodes (6): Black Bold Sans-Serif JS Letters, Bottom-Right Text Placement with Negative Space, JavaScript Logo, JavaScript Programming Language, Web Programming Skill Badge, Solid Yellow Square Background (#F7DF1E)
 
-### Community 129 - "Auth Next Types"
-Cohesion: 0.33
-Nodes (5): JWT, next-auth, next-auth/jwt, Session, User
+### Community 129 - "Gallery Slideshow UX Design"
+Cohesion: 0.07
+Nodes (27): API, Architecture, Client flow, Controls parity, Data model, Decisions (locked), Error handling, Files (expected) (+19 more)
 
 ### Community 130 - "Icon Apple Touch"
 Cohesion: 0.50
@@ -761,33 +746,73 @@ Nodes (5): Light gray circular badge field, GitHub brand mark identity, GitHub O
 Cohesion: 0.40
 Nodes (3): certificateSchema, experienceSchema, skillSchema
 
-### Community 134 - "Next Config Mjs"
+### Community 134 - "generate_design_system"
+Cohesion: 0.29
+Nodes (3): format_ascii_box(), format_markdown(), generate_design_system()
+
+### Community 135 - "certificate-extraction.ts"
+Cohesion: 0.43
+Nodes (6): certificateExtractionPrompt, certificateExtractionSchema, extractCertificateFieldsFromAsset(), normalizeDateString(), normalizeOptionalText(), openai
+
+### Community 138 - "Proxy Config Middleware"
 Cohesion: 0.50
-Nodes (3): __dirname, __filename, nextConfig
+Nodes (3): config, middleware(), @neondatabase/auth
+
+### Community 140 - "pdf-preview.ts"
+Cohesion: 0.29
+Nodes (4): ensurePdfjs(), pdfjs-dist, sharp, unpdf
+
+### Community 141 - "Drive import chunking (large folders)"
+Cohesion: 0.33
+Nodes (5): Decision, Design, Drive import chunking (large folders), Out of scope, Problem
+
+### Community 142 - "Mobile Split Panel Tabs + Mode Switch"
+Cohesion: 0.40
+Nodes (4): Decision, Mobile Split Panel Tabs + Mode Switch, Non-goals, Problem
+
+### Community 143 - "Fullscreen split mini music player"
+Cohesion: 0.40
+Nodes (4): Design, Fullscreen split mini music player, Goal, Out of scope
+
+### Community 145 - "Admin login: Email OTP + Google (no password)"
+Cohesion: 0.40
+Nodes (4): Admin login: Email OTP + Google (no password), Design, Goal, Out of scope
+
+### Community 146 - "Admin skeleton loaders"
+Cohesion: 0.40
+Nodes (4): Admin skeleton loaders, Design, Goal, Out of scope
+
+### Community 147 - "download-client.ts"
+Cohesion: 0.60
+Nodes (4): downloadFromApi(), DownloadResult, parseFilenameFromContentDisposition(), triggerBlobDownload()
 
 ## Ambiguous Edges - Review These
 - `Create React App Bootstrap` → `restsh`  [AMBIGUOUS]
   test.txt · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **578 isolated node(s):** `next/core-web-vitals`, `galleryOverviewCards`, `portfolioOverviewCards`, `updateAccountSchema`, `requestSchema` (+573 more)
-  These have ≤1 connection - possible missing edges or undocumented components.
-- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **148 isolated node(s):** `next/core-web-vitals`, `next-cloudinary`, `pg`, `radix-ui`, `shadcn` (+143 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 869 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+- **Why does `next` connect `Account Users Register` to `Media Scrape Download`, `User Admin Audit`, `isRateLimited`, `Gallery Media Grid`, `login-throttle.ts`, `Catch-all API Proxy`, `Unclothy Task Queue`, `Settings Hash Admin`, `Proxy Config Middleware`, `UI Pagination Buttons`, `lucide-react`, `Certificate Extraction`, `Drive Import Move`, `google/page.tsx`, `Gallery Settings Certificates`, `gallery/[slug]/page.jsx`, `admin-settings.ts`, `normalizeFormError`, `Album Defaults Tasks`, `app/gallery/page.jsx`, `mobile/session.ts`, `Admin Shell Topbar`, `Unclothy App Tasks`, `admin-session.ts`, `auth/session.ts`, `Auth Admin App`, `AdminPageSkeleton.jsx`, `canAccessAdminModuleAction`, `site-config/route.ts`, `Auth Neon Session`, `Gallery Workspace Admin`, `Dialog UI Components`, `Snapshot Gallery Enhance`, `auth.ts`, `layout.js`, `GalleryImportPanel.jsx`, `Portfolio App API`, `[...path]/route.ts`, `Admin Gallery Card`, `send-code/route.ts`, `package.json`?**
+  _High betweenness centrality (0.162) - this node is a cross-community bridge._
+- **What connects `next/core-web-vitals`, `next-cloudinary`, `pg` to the rest of the system?**
+  _148 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Media Scrape Download` be split into smaller, more focused modules?**
+  _Cohesion score 0.08788159111933395 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `UI Pagination Buttons` to `Gallery Media Grid`, `Settings Hash Admin`, `Gallery Admin Pages`, `GalleryMediaPanel.jsx`, `Immersive Portfolio About`, `UI Card Table`, `Neo Editorial Portfolio`, `lucide-react`, `google/page.tsx`, `Unclothy Task Notifier`, `IntegrationsSettingsSection.jsx`, `Editorial Bento Portfolio`, `Minimalist Portfolio Certs`, `gallery/[slug]/page.jsx`, `PortfolioCertificatesArrangeTable.jsx`, `Unclothy Provider Settings`, `normalizeFormError`, `app/gallery/page.jsx`, `Contact Form Clients`, `mobile/session.ts`, `Admin Shell Topbar`, `PWA Source Assets`, `Gallery Unclothy Tasks`, `MediaScraperPanel.jsx`, `Auth Admin App`, `Portfolio.jsx`, `Admin Site Config`, `Missing Module Types`, `site-config/route.ts`, `SortableMediaGrid.jsx`, `Gallery Media Admin`, `Badge Switch Components`, `Gallery Workspace Admin`, `Dialog UI Components`, `layout.js`, `GalleryImportPanel.jsx`, `SiteContentSection.jsx`, `sonner`, `Dialog Components Close`, `Swr Lib Vendor`, `PwaInstallPrompt.jsx`, `Cloudinary Next Widget`, `NavigationSettingsSection.jsx`, `GalleryMediaGrid.jsx`, `package.json`?**
+  _High betweenness centrality (0.134) - this node is a cross-community bridge._
+- **Should `User Admin Audit` be split into smaller, more focused modules?**
+  _Cohesion score 0.06227106227106227 - nodes in this community are weakly interconnected._
+- **Why does `@prisma/client` connect `auth/session.ts` to `Gallery Slideshow UX Design`, `User Admin Audit`, `mobile/session.ts`, `auth.ts`, `Unclothy App Tasks`, `Unclothy Task Queue`, `galleryRepository.ts`, `Certificate Extraction`, `object-storage.ts`, `Gallery Downloads Lib`, `Gallery Settings Certificates`, `site-config/route.ts`, `package.json`, `admin-settings.ts`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+
+### Low-confidence Hints
+_AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
+
 - **What is the exact relationship between `Create React App Bootstrap` and `restsh`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `isSafeHttpUrl()` connect `Certificate Extraction` to `Contact Form Clients`, `Unclothy Task Queue`, `App Site Branding`, `UI Pagination Buttons`, `Immersive Portfolio About`, `Unclothy Admin Task`, `Neo Editorial Portfolio`, `Minimalist Portfolio Certs`, `Editorial Bento Portfolio`, `Nsfw Moderation Lib`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
-- **Why does `cn()` connect `UI Card Table` to `Badge Switch Components`, `Admin Dashboard Shortcuts`, `Dialog UI Components`, `UI Pagination Buttons`, `Auth Admin App`, `Dialog Components Close`, `Admin Upload Settings`, `Admin Portfolio Card`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
-- **Why does `prisma` connect `Gallery Admin Prisma` to `User Admin Audit`, `Certificates Experience API`, `Auth Login Logout`, `Catch-all API Proxy`, `Unclothy Task Queue`, `Account Users Register`, `Gallery Settings Certificates`, `Admin Settings Defaults`, `Profile App API`, `Neon Auth Migration`, `Google Drive Auth`, `Config Site App`, `Profile Lib Auth`, `Auth Neon Session`, `App Site Branding`, `Gallery Album Src`, `Portfolio App API`, `Portfolio App API`, `Gallery Media Auth`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
-- **What connects `next/core-web-vitals`, `galleryOverviewCards`, `portfolioOverviewCards` to the rest of the system?**
-  _578 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Media Scrape Download` be split into smaller, more focused modules?**
-  _Cohesion score 0.06451612903225806 - nodes in this community are weakly interconnected._
-- **Should `BM25 Search Core` be split into smaller, more focused modules?**
-  _Cohesion score 0.05388471177944862 - nodes in this community are weakly interconnected._
