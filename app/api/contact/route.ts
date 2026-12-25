@@ -4,7 +4,11 @@ import { getAdminSettings } from '@/lib/server/admin-settings';
 import { isRateLimited } from '@/lib/server/rate-limit';
 import { createFormErrorResponse, createZodFormErrorResponse } from '@/lib/server/form-responses';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+function getResendClient() {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) return null;
+  return new Resend(apiKey);
+}
 const contactSchema = z.object({
   name: z.string().trim().min(3).max(60),
   email: z.string().trim().email().max(120),
@@ -36,6 +40,11 @@ export async function POST(req: Request) {
     const name = escapeHtml(parsed.data.name);
     const email = escapeHtml(parsed.data.email);
     const message = escapeHtml(parsed.data.message).replace(/\n/g, '<br/>');
+
+    const resend = getResendClient();
+    if (!resend) {
+      return createFormErrorResponse({ error: 'Contact email is not configured.', errorCode: 'CONTACT_NOT_CONFIGURED' }, 503);
+    }
 
     await resend.emails.send({
       from: `${settings.integrations.contactSenderName} <${settings.integrations.contactSenderEmail}>`,
