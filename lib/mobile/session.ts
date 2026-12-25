@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { canAccessAdminModuleAction } from '@/lib/auth/module-access';
 import { ADMIN_ROLES, hasRequiredRole } from '@/lib/auth/roles';
 import { getAdminSettings } from '@/lib/server/admin-settings';
+import { toErrorResponse } from '@/lib/server/api-responses';
 import { hashToken, randomToken } from '@/lib/mobile/crypto';
 import type { Profile, User } from '@prisma/client';
 
@@ -149,10 +150,13 @@ export async function requireMobileActor(request: Request): Promise<MobileActor>
 }
 
 export function mobileErrorResponse(error: unknown) {
-  const status = typeof error === 'object' && error && 'status' in error ? Number((error as { status: number }).status) : 500;
-  const code = typeof error === 'object' && error && 'code' in error ? String((error as { code: string }).code) : 'MOBILE_ERROR';
-  const message = error instanceof Error ? error.message : 'Unable to complete that request.';
-  return Response.json({ error: message, errorCode: code }, { status: Number.isFinite(status) ? status : 500 });
+  if (typeof error === 'object' && error && 'status' in error && 'code' in error) {
+    const status = Number((error as { status: number }).status);
+    const code = String((error as { code: string }).code);
+    const message = error instanceof Error ? error.message : 'Unable to complete that request.';
+    return Response.json({ error: message, errorCode: code }, { status: Number.isFinite(status) ? status : 500 });
+  }
+  return toErrorResponse(error, 'Unable to complete that request.');
 }
 
 export function sessionPayload(result: Awaited<ReturnType<typeof issueMobileSession>>) {
