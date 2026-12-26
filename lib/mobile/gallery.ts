@@ -1,4 +1,5 @@
-import { isPhotoAudio, isPhotoVideo } from '@/lib/gallery-media';
+import { getPlayableMediaUrl, isPhotoAudio, isPhotoVideo } from '@/lib/gallery-media';
+import { isAllowedRemoteMediaUrl } from '@/lib/mobile/safe-media-url';
 
 export type MobileMediaType = 'photo' | 'video' | 'audio';
 
@@ -40,6 +41,22 @@ export function toMobilePhoto(photo: {
     return value;
   };
 
+  const isGdrive = (photo.sourceType ?? 'upload') === 'gdrive';
+  const rawImageUrl = typeof photo.imageUrl === 'string' ? photo.imageUrl.trim() : '';
+  const playableDirect =
+    !isGdrive && rawImageUrl && isAllowedRemoteMediaUrl(rawImageUrl)
+      ? getPlayableMediaUrl(rawImageUrl)
+      : null;
+  const directMediaUrl =
+    playableDirect && isAllowedRemoteMediaUrl(playableDirect) ? playableDirect : null;
+  const directThumbUrl =
+    directMediaUrl &&
+    mediaType === 'photo' &&
+    directMediaUrl.includes('res.cloudinary.com') &&
+    directMediaUrl.includes('/image/upload/')
+      ? directMediaUrl.replace('/image/upload/', '/image/upload/w_512,c_limit,f_webp,q_78/')
+      : null;
+
   return {
     id: photo.id,
     albumId: photo.albumId,
@@ -57,6 +74,8 @@ export function toMobilePhoto(photo: {
     version: v,
     thumbPath: `/api/mobile/media/${photo.albumId}/${photo.id}?variant=thumb&v=${encodeURIComponent(v)}`,
     mediaPath: `/api/mobile/media/${photo.albumId}/${photo.id}?variant=full&v=${encodeURIComponent(v)}`,
+    directThumbUrl,
+    directMediaUrl,
   };
 }
 

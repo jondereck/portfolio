@@ -6,6 +6,14 @@ import { toErrorResponse } from '@/lib/server/api-responses';
 import { hashToken, randomToken } from '@/lib/mobile/crypto';
 import type { Profile, User } from '@prisma/client';
 
+const ACTOR_CACHE_TTL_MS = 20_000;
+const LAST_USED_UPDATE_INTERVAL_MS = 5 * 60_000;
+const actorCache = new Map<string, { actor: MobileActor; cachedAt: number }>();
+
+export function evictMobileActorCache(tokenHash: string) {
+  actorCache.delete(tokenHash);
+}
+
 export type MobileActor = {
   user: User;
   profile: Profile;
@@ -138,31 +146,47 @@ export async function requireMobileActor(request: Request): Promise<MobileActor>
     throw Object.assign(new Error('Unauthorized'), { status: 401, code: 'UNAUTHENTICATED' });
   }
 
+  const tokenHash = hashToken(token);
+  const now = Date.now();
+  const cached = actorCache.get(tokenHash);
+  if (cached && now - cached.cachedAt < ACTOR_CACHE_TTL_MS && cached.actor.expiresAt.getTime() > now) {
+    return cached.actor;
+  }
+
   const session = await prisma.mobileGallerySession.findUnique({
-    where: { tokenHash: hashToken(token) },
+    where: { tokenHash },
     include: { user: { include: { profile: true } } },
   });
 
-  if (!session || session.revokedAt || session.expiresAt.getTime() <= Date.now()) {
+  if (!session || session.revokedAt || session.expiresAt.getTime() <= now) {
+    actorCache.delete(tokenHash);
     throw Object.assign(new Error('Unauthorized'), { status: 401, code: 'UNAUTHENTICATED' });
   }
 
   const settings = await getAdminSettings();
   if (session.sessionVersion !== settings.security.sessionVersion) {
+    actorCache.delete(tokenHash);
     throw Object.assign(new Error('Unauthorized'), { status: 401, code: 'SESSION_REVOKED' });
   }
 
   const profile = await assertGalleryEligible(session.user);
   if (profile.id !== session.profileId) {
+    actorCache.delete(tokenHash);
     throw Object.assign(new Error('Forbidden'), { status: 403, code: 'FORBIDDEN' });
   }
 
-  await prisma.mobileGallerySession.update({
-    where: { id: session.id },
-    data: { lastUsedAt: new Date() },
-  });
+  // Throttle lastUsedAt write to once every 5 minutes to avoid DB row-lock contention on burst media loads
+  const lastUsedMs = session.lastUsedAt ? session.lastUsedAt.getTime() : 0;
+  if (now - lastUsedMs >= LAST_USED_UPDATE_INTERVAL_MS) {
+    void prisma.mobileGallerySession
+      .update({
+        where: { id: session.id },
+        data: { lastUsedAt: new Date(now) },
+      })
+      .catch(() => undefined);
+  }
 
-  return {
+  const actor: MobileActor = {
     user: session.user,
     profile,
     sessionId: session.id,
@@ -173,6 +197,14 @@ export async function requireMobileActor(request: Request): Promise<MobileActor>
     },
     expiresAt: session.expiresAt,
   };
+
+  if (actorCache.size > 200) {
+    const oldestKey = actorCache.keys().next().value;
+    if (oldestKey) actorCache.delete(oldestKey);
+  }
+  actorCache.set(tokenHash, { actor, cachedAt: now });
+
+  return actor;
 }
 
 export function mobileErrorResponse(error: unknown) {

@@ -1,9 +1,17 @@
 import { prisma } from '@/lib/prisma';
-import { mobileErrorResponse, requireMobileActor } from '@/lib/mobile/session';
+import { hashToken } from '@/lib/mobile/crypto';
+import {
+  evictMobileActorCache,
+  mobileErrorResponse,
+  readBearerToken,
+  requireMobileActor,
+} from '@/lib/mobile/session';
 
 export async function POST(request: Request) {
   try {
     const actor = await requireMobileActor(request);
+    const token = readBearerToken(request);
+    if (token) evictMobileActorCache(hashToken(token));
     await prisma.mobileGallerySession.update({
       where: { id: actor.sessionId },
       data: { revokedAt: new Date() },

@@ -41,11 +41,48 @@ async function fetchDriveThumbUrl(fileId: string, accessToken: string) {
   return meta.thumbnailLink.replace(/=s\d+.*$/, '=s512');
 }
 
+function buildCloudinaryThumbUrl(url: string): string | null {
+  if (!url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) return null;
+  if (url.includes('/image/upload/w_512,')) return url;
+  return url.replace('/image/upload/', '/image/upload/w_512,c_limit,f_webp,q_78/');
+}
+
+const MAX_THUMB_CACHE_BYTES = 32 * 1024 * 1024;
+const thumbCache = new Map<string, { buf: Buffer; contentType: string }>();
+let thumbCacheBytes = 0;
+
+function getCachedThumb(key: string) {
+  const hit = thumbCache.get(key);
+  if (!hit) return null;
+  // Refresh LRU order
+  thumbCache.delete(key);
+  thumbCache.set(key, hit);
+  return hit;
+}
+
+function setCachedThumb(key: string, buf: Buffer, contentType: string) {
+  if (buf.byteLength > 2 * 1024 * 1024) return;
+  const prev = thumbCache.get(key);
+  if (prev) {
+    thumbCacheBytes -= prev.buf.byteLength;
+    thumbCache.delete(key);
+  }
+  while (thumbCacheBytes + buf.byteLength > MAX_THUMB_CACHE_BYTES && thumbCache.size > 0) {
+    const oldestKey = thumbCache.keys().next().value;
+    if (!oldestKey) break;
+    const oldest = thumbCache.get(oldestKey);
+    if (oldest) thumbCacheBytes -= oldest.buf.byteLength;
+    thumbCache.delete(oldestKey);
+  }
+  thumbCache.set(key, { buf, contentType });
+  thumbCacheBytes += buf.byteLength;
+}
+
 async function resizeToThumbBuffer(input: Buffer) {
   return sharp(input, { failOn: 'none' })
     .rotate()
     .resize({ width: 512, height: 512, fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 78 })
+    .webp({ quality: 76, effort: 1 })
     .toBuffer();
 }
 
@@ -104,6 +141,21 @@ export async function GET(request: Request, context: RouteContext) {
         return new Response(null, { status: 204, headers: { 'Cache-Control': cacheControl } });
       }
 
+      const memHit = getCachedThumb(etag);
+      if (memHit) {
+        return new Response(new Uint8Array(memHit.buf), {
+          status: 200,
+          headers: {
+            'Content-Type': memHit.contentType,
+            'Content-Length': String(memHit.buf.byteLength),
+            'Cache-Control': cacheControl,
+            ETag: etag,
+            'Content-Disposition': 'inline',
+            'X-Content-Type-Options': 'nosniff',
+          },
+        });
+      }
+
       if (photo.sourceType === PhotoSourceType.gdrive && photo.sourceId) {
         const accessToken = await getGoogleDriveAccessTokenForUserOrAny(actor.user.id);
         const thumbUrl = await fetchDriveThumbUrl(photo.sourceId, accessToken);
@@ -139,6 +191,7 @@ export async function GET(request: Request, context: RouteContext) {
         try {
           const rawBuf = Buffer.from(await rawRes.arrayBuffer());
           const resized = await resizeToThumbBuffer(rawBuf);
+          setCachedThumb(etag, resized, 'image/webp');
           return new Response(new Uint8Array(resized), {
             status: 200,
             headers: {
@@ -179,6 +232,27 @@ export async function GET(request: Request, context: RouteContext) {
         });
       }
 
+      const cloudinaryThumb = buildCloudinaryThumbUrl(photo.imageUrl);
+      if (cloudinaryThumb && isAllowedRemoteMediaUrl(cloudinaryThumb)) {
+        const edgeRes = await fetch(cloudinaryThumb, { cache: 'no-store' });
+        if (edgeRes.ok) {
+          const edgeBuf = Buffer.from(await edgeRes.arrayBuffer());
+          const edgeType = edgeRes.headers.get('content-type') || 'image/webp';
+          setCachedThumb(etag, edgeBuf, edgeType);
+          return new Response(new Uint8Array(edgeBuf), {
+            status: 200,
+            headers: {
+              'Content-Type': edgeType,
+              'Content-Length': String(edgeBuf.byteLength),
+              'Cache-Control': cacheControl,
+              ETag: etag,
+              'Content-Disposition': 'inline',
+              'X-Content-Type-Options': 'nosniff',
+            },
+          });
+        }
+      }
+
       const upstream = await fetch(photo.imageUrl, { cache: 'no-store' });
       if (!upstream.ok) {
         return Response.json({ error: 'Unable to load media.', errorCode: 'MEDIA_FAILED' }, { status: 502 });
@@ -186,6 +260,7 @@ export async function GET(request: Request, context: RouteContext) {
       try {
         const rawBuf = Buffer.from(await upstream.arrayBuffer());
         const resized = await resizeToThumbBuffer(rawBuf);
+        setCachedThumb(etag, resized, 'image/webp');
         return new Response(new Uint8Array(resized), {
           status: 200,
           headers: {
