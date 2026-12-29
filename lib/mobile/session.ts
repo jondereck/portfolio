@@ -8,6 +8,8 @@ import type { Profile, User } from '@prisma/client';
 
 const ACTOR_CACHE_TTL_MS = 20_000;
 const LAST_USED_UPDATE_INTERVAL_MS = 5 * 60_000;
+const MOBILE_SESSION_TTL_DAYS = 7;
+const MOBILE_SESSION_TTL_MS = MOBILE_SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
 const actorCache = new Map<string, { actor: MobileActor; cachedAt: number }>();
 
 export function evictMobileActorCache(tokenHash: string) {
@@ -56,7 +58,9 @@ export async function issueMobileSession(user: User & { profile: Profile | null 
   const profile = await assertGalleryEligible(user);
   const settings = await getAdminSettings();
   const token = randomToken();
-  const expiresAt = new Date(Date.now() + settings.security.sessionTtlHours * 60 * 60 * 1000);
+  // Fixed 7-day mobile session: requires fresh OTP/Google re-verification every 7 days
+  // while keeping Web Admin's shorter sessionTtlHours separate.
+  const expiresAt = new Date(Date.now() + MOBILE_SESSION_TTL_MS);
   await prisma.mobileGallerySession.create({
     data: {
       userId: user.id,
