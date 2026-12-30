@@ -25,6 +25,9 @@ const profileLinkSchema = z.object({
 
 const profileLinksSchema = z.array(profileLinkSchema).max(12);
 
+const driveFolderIdField = z.string().trim().min(1).max(200).regex(/^[A-Za-z0-9_-]+$/, 'Invalid Google Drive folder ID.');
+const driveExcludedFolderIdsSchema = z.array(driveFolderIdField).max(200);
+
 export const albumCreateSchema = z.object({
   name: z.string().trim().min(1).max(120),
   slug: z
@@ -37,6 +40,10 @@ export const albumCreateSchema = z.object({
   isPublished: z.boolean().optional().default(true),
   shareLinkEnabled: z.boolean().optional(),
   profileLinks: profileLinksSchema.optional(),
+  driveFolderId: driveFolderIdField.nullable().optional(),
+  driveFolderName: z.string().trim().min(1).max(240).nullable().optional(),
+  driveUploadFolderId: driveFolderIdField.nullable().optional(),
+  driveExcludedFolderIds: driveExcludedFolderIdsSchema.optional(),
 });
 
 export const albumUpdateSchema = albumCreateSchema.partial().extend({
@@ -73,8 +80,12 @@ export const bulkPhotoBlurOverrideSchema = z.object({
 });
 
 export const driveImportSchema = z.object({
-  folderId: z.string().trim().min(1),
+  folderId: driveFolderIdField,
+  folderName: z.string().trim().min(1).max(240).optional(),
   selectedFileIds: z.array(z.string().trim().min(1)).max(1000).optional().default([]),
+  excludedFolderIds: driveExcludedFolderIdsSchema.optional(),
+  linkAlbumToFolder: z.boolean().optional(),
+  uploadFolderId: driveFolderIdField.nullable().optional(),
   mediaTypeFilter: z.enum(['all', 'images', 'videos']).optional().default('all'),
 });
 

@@ -1,7 +1,10 @@
 import { prisma } from '@/lib/prisma';
+import { GOOGLE_DRIVE_WRITE_SCOPE, hasGoogleDriveWriteScope } from './google-drive-scope';
 
+export { GOOGLE_DRIVE_WRITE_SCOPE, hasGoogleDriveWriteScope };
 export const GOOGLE_DRIVE_PROVIDER = 'google';
 export const GOOGLE_DRIVE_LINK_COOKIE = 'admin_google_drive_link_user';
+export const GOOGLE_DRIVE_LINK_RETURN_COOKIE = 'admin_google_drive_link_return';
 
 const ACCESS_TOKEN_REFRESH_BUFFER_SECONDS = 60;
 
@@ -44,6 +47,7 @@ export async function getGoogleDriveConnectionStatusForUser(userId: string) {
     expiresAt: account?.expires_at ?? null,
     hasRefreshToken: Boolean(account?.refresh_token),
     scope: account?.scope ?? null,
+    hasWriteScope: hasGoogleDriveWriteScope(account?.scope ?? null),
   };
 }
 
@@ -113,6 +117,18 @@ export async function getGoogleDriveAccessTokenForUser(userId: string) {
   const account = await getGoogleDriveAccountForUser(userId);
   if (!account) {
     throw new Error('GOOGLE_DRIVE_NOT_CONNECTED');
+  }
+
+  return resolveAccessTokenFromAccount(account);
+}
+
+export async function getGoogleDriveWriteAccessTokenForUser(userId: string) {
+  const account = await getGoogleDriveAccountForUser(userId);
+  if (!account) {
+    throw new Error('GOOGLE_DRIVE_NOT_CONNECTED');
+  }
+  if (!hasGoogleDriveWriteScope(account.scope)) {
+    throw new Error('GOOGLE_DRIVE_WRITE_SCOPE_REQUIRED');
   }
 
   return resolveAccessTokenFromAccount(account);

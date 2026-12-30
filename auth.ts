@@ -6,7 +6,12 @@ import { CredentialsSignin } from '@auth/core/errors';
 import type { UserRole } from '@prisma/client';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
-import { GOOGLE_DRIVE_LINK_COOKIE, isGoogleDriveOAuthConfigured } from '@/lib/auth/google-drive';
+import {
+  GOOGLE_DRIVE_LINK_COOKIE,
+  GOOGLE_DRIVE_LINK_RETURN_COOKIE,
+  GOOGLE_DRIVE_WRITE_SCOPE,
+  isGoogleDriveOAuthConfigured,
+} from '@/lib/auth/google-drive';
 import { verifyPassword } from '@/lib/password/password';
 import { clearLoginFailures, getLoginThrottleStatus, recordLoginFailure } from '@/lib/server/login-throttle';
 
@@ -106,7 +111,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               params: {
                 access_type: 'offline',
                 prompt: 'consent',
-                scope: 'openid email profile https://www.googleapis.com/auth/drive.readonly',
+                scope: `openid email profile ${GOOGLE_DRIVE_WRITE_SCOPE}`,
               },
             },
           }),
@@ -121,19 +126,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       const cookieStore = await cookies();
       const expectedUserId = cookieStore.get(GOOGLE_DRIVE_LINK_COOKIE)?.value;
+      const isMobileReturn = cookieStore.get(GOOGLE_DRIVE_LINK_RETURN_COOKIE)?.value === 'mobile';
+      const buildReturnUrl = (status: 'connected' | 'connect-denied' | 'already-linked') =>
+        isMobileReturn
+          ? `/mobile/google-drive/complete?status=${status}`
+          : `/admin/gallery/import?googleDrive=${status}`;
+
       if (!expectedUserId) {
-        return '/admin/gallery/import?googleDrive=connect-denied';
+        if (isMobileReturn) cookieStore.delete(GOOGLE_DRIVE_LINK_RETURN_COOKIE);
+        return buildReturnUrl('connect-denied');
       }
 
       const targetUser = await prisma.user.findUnique({
         where: { id: expectedUserId },
       });
       if (!targetUser?.isActive) {
-        return '/admin/gallery/import?googleDrive=connect-denied';
+        cookieStore.delete(GOOGLE_DRIVE_LINK_COOKIE);
+        if (isMobileReturn) cookieStore.delete(GOOGLE_DRIVE_LINK_RETURN_COOKIE);
+        return buildReturnUrl('connect-denied');
       }
 
       if (!account.providerAccountId) {
-        return '/admin/gallery/import?googleDrive=connect-denied';
+        cookieStore.delete(GOOGLE_DRIVE_LINK_COOKIE);
+        if (isMobileReturn) cookieStore.delete(GOOGLE_DRIVE_LINK_RETURN_COOKIE);
+        return buildReturnUrl('connect-denied');
       }
 
       const existingGoogleAccount = await prisma.account.findUnique({
@@ -146,7 +162,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       });
 
       if (existingGoogleAccount && existingGoogleAccount.userId !== targetUser.id) {
-        return '/admin/gallery/import?googleDrive=already-linked';
+        cookieStore.delete(GOOGLE_DRIVE_LINK_COOKIE);
+        if (isMobileReturn) cookieStore.delete(GOOGLE_DRIVE_LINK_RETURN_COOKIE);
+        return buildReturnUrl('already-linked');
       }
 
       await prisma.account.upsert({
@@ -195,8 +213,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
 
       cookieStore.delete(GOOGLE_DRIVE_LINK_COOKIE);
+      if (isMobileReturn) cookieStore.delete(GOOGLE_DRIVE_LINK_RETURN_COOKIE);
 
-      return '/admin/gallery/import?googleDrive=connected';
+      return buildReturnUrl('connected');
     },
     async jwt({ token, user }) {
       if (user) {

@@ -97,7 +97,7 @@ type GoogleFilesListResponse = {
   nextPageToken?: string;
 };
 
-const ALLOWED_MEDIA_MIME_PREFIXES = ['image/', 'video/'];
+const ALLOWED_MEDIA_MIME_PREFIXES = ['image/', 'video/', 'audio/'];
 const PREVIEW_MIME_PREFIXES = ['image/', 'video/'];
 const GOOGLE_FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder';
 
@@ -403,6 +403,7 @@ export class GoogleDriveAdapter {
   async listFolderMediaIds(args: {
     accessToken: string;
     folderId: string;
+    excludedFolderIds?: string[];
     mediaTypeFilter?: 'all' | 'images' | 'videos';
   }): Promise<string[]> {
     const mediaTypeFilter = args.mediaTypeFilter || 'all';
@@ -411,7 +412,12 @@ export class GoogleDriveAdapter {
         ? ['image/']
         : mediaTypeFilter === 'videos'
           ? ['video/']
-          : ALLOWED_MEDIA_MIME_PREFIXES;
+          : ['image/', 'video/'];
+    const excluded = new Set(
+      (args.excludedFolderIds ?? [])
+        .map((id) => id.trim())
+        .filter((id) => Boolean(id) && id !== args.folderId),
+    );
 
     const queue: string[] = [args.folderId];
     const visited = new Set<string>();
@@ -419,7 +425,7 @@ export class GoogleDriveAdapter {
 
     while (queue.length > 0) {
       const folderId = queue.shift();
-      if (!folderId || visited.has(folderId)) {
+      if (!folderId || visited.has(folderId) || excluded.has(folderId)) {
         continue;
       }
 
@@ -454,7 +460,9 @@ export class GoogleDriveAdapter {
           }
 
           if (file.mimeType === GOOGLE_FOLDER_MIME_TYPE) {
-            queue.push(file.id);
+            if (!excluded.has(file.id)) {
+              queue.push(file.id);
+            }
             continue;
           }
 
@@ -476,6 +484,7 @@ export class GoogleDriveAdapter {
     accessToken: string;
     folderId: string;
     selectedFileIds?: string[];
+    excludedFolderIds?: string[];
     mediaTypeFilter?: 'all' | 'images' | 'videos';
   }): Promise<DriveMediaListing> {
     const selectedIds = Array.isArray(args.selectedFileIds)
@@ -487,7 +496,12 @@ export class GoogleDriveAdapter {
         ? ['image/']
         : mediaTypeFilter === 'videos'
           ? ['video/']
-          : ALLOWED_MEDIA_MIME_PREFIXES;
+          : ['image/', 'video/'];
+    const excluded = new Set(
+      (args.excludedFolderIds ?? [])
+        .map((id) => id.trim())
+        .filter((id) => Boolean(id) && id !== args.folderId),
+    );
 
     if (selectedIds.length > 0) {
       const media: ImportedDrivePhoto[] = [];
@@ -584,7 +598,9 @@ export class GoogleDriveAdapter {
           }
 
           if (file.mimeType === GOOGLE_FOLDER_MIME_TYPE) {
-            queue.push(file.id);
+            if (!excluded.has(file.id)) {
+              queue.push(file.id);
+            }
             continue;
           }
 
@@ -663,5 +679,254 @@ export class GoogleDriveAdapter {
     }
 
     return hash.digest('hex');
+  }
+
+  async verifyFolderHierarchy(args: {
+    accessToken: string;
+    rootFolderId: string;
+    targetFolderId?: string | null;
+  }): Promise<{ rootFolder: GoogleDriveFolderEntry; targetFolder: GoogleDriveFolderEntry }> {
+    const rootFolder = await this.getFolderInfo({
+      accessToken: args.accessToken,
+      folderId: args.rootFolderId,
+    });
+
+    if (!args.targetFolderId || args.targetFolderId === args.rootFolderId) {
+      return { rootFolder, targetFolder: rootFolder };
+    }
+
+    const targetFolder = await this.getFolderInfo({
+      accessToken: args.accessToken,
+      folderId: args.targetFolderId,
+    });
+
+    let cursorParentId = targetFolder.parentId;
+    let hops = 0;
+    const seen = new Set<string>([targetFolder.id]);
+    while (cursorParentId && hops < 8) {
+      if (cursorParentId === rootFolder.id) {
+        return { rootFolder, targetFolder };
+      }
+      if (seen.has(cursorParentId)) break;
+      seen.add(cursorParentId);
+      const parentInfo = await this.getFolderInfo({
+        accessToken: args.accessToken,
+        folderId: cursorParentId,
+      });
+      cursorParentId = parentInfo.parentId;
+      hops += 1;
+    }
+
+    throw new Error('Target upload subfolder must be inside the album’s linked Google Drive folder.');
+  }
+
+  async createSubfolder(args: {
+    accessToken: string;
+    parentFolderId?: string | null;
+    name: string;
+  }): Promise<GoogleDriveFolderEntry> {
+    const cleanName = args.name.trim().slice(0, 180);
+    if (!cleanName) {
+      throw new Error('Folder name is required.');
+    }
+
+    if (args.parentFolderId) {
+      await this.getFolderInfo({ accessToken: args.accessToken, folderId: args.parentFolderId });
+    }
+
+    const response = await fetch(
+      'https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id,name,mimeType,parents,modifiedTime',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${args.accessToken}`,
+          'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: JSON.stringify({
+          name: cleanName,
+          mimeType: GOOGLE_FOLDER_MIME_TYPE,
+          ...(args.parentFolderId ? { parents: [args.parentFolderId] } : {}),
+        }),
+        cache: 'no-store',
+      },
+    );
+
+    if (!response.ok) {
+      throw await createGoogleDriveRequestError(response);
+    }
+
+    const folder = (await response.json()) as GoogleFileResponse;
+    return {
+      id: folder.id,
+      name: folder.name || cleanName,
+      parentId:
+        Array.isArray(folder.parents) && folder.parents.length > 0
+          ? folder.parents[0]
+          : (args.parentFolderId ?? null),
+      mediaCount: 0,
+      modifiedTime: typeof folder.modifiedTime === 'string' ? folder.modifiedTime : null,
+    };
+  }
+
+  async listFolderChecksumMap(args: {
+    accessToken: string;
+    folderId: string;
+    excludedFolderIds?: string[];
+  }): Promise<Map<string, ImportedDrivePhoto>> {
+    const listing = await this.listFolderMedia({
+      accessToken: args.accessToken,
+      folderId: args.folderId,
+      excludedFolderIds: args.excludedFolderIds,
+      mediaTypeFilter: 'all',
+    });
+
+    const map = new Map<string, ImportedDrivePhoto>();
+    for (const item of listing.media) {
+      if (item.contentHash && !map.has(item.contentHash)) {
+        map.set(item.contentHash, item);
+      }
+    }
+    return map;
+  }
+
+  async createResumableUploadSession(args: {
+    accessToken: string;
+    folderId: string;
+    filename: string;
+    mimeType: string;
+    sizeBytes?: number;
+  }): Promise<{ uploadUrl: string; targetFolderId: string }> {
+    const safeName =
+      (args.filename || 'upload').replace(/[\r\n\0]/g, '').trim().slice(0, 240) || 'upload';
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${args.accessToken}`,
+      'Content-Type': 'application/json; charset=UTF-8',
+      'X-Upload-Content-Type': args.mimeType,
+    };
+    if (typeof args.sizeBytes === 'number' && Number.isFinite(args.sizeBytes) && args.sizeBytes > 0) {
+      headers['X-Upload-Content-Length'] = String(Math.trunc(args.sizeBytes));
+    }
+
+    const response = await fetch(
+      'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,name,mimeType,parents,size,sha256Checksum,createdTime,imageMediaMetadata(time)',
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          name: safeName,
+          parents: [args.folderId],
+        }),
+        cache: 'no-store',
+      },
+    );
+
+    if (!response.ok) {
+      throw await createGoogleDriveRequestError(response);
+    }
+
+    const uploadUrl = response.headers.get('location')?.trim();
+    if (!uploadUrl || !uploadUrl.startsWith('https://www.googleapis.com/upload/drive/')) {
+      throw new Error('Google Drive did not return a valid resumable upload URL.');
+    }
+
+    return { uploadUrl, targetFolderId: args.folderId };
+  }
+
+  async uploadBufferToFolder(args: {
+    accessToken: string;
+    folderId: string;
+    filename: string;
+    mimeType: string;
+    buffer: Buffer;
+  }): Promise<ImportedDrivePhoto & { sizeBytes: number | null }> {
+    const session = await this.createResumableUploadSession({
+      accessToken: args.accessToken,
+      folderId: args.folderId,
+      filename: args.filename,
+      mimeType: args.mimeType,
+      sizeBytes: args.buffer.byteLength,
+    });
+
+    const putResponse = await fetch(session.uploadUrl, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': args.mimeType,
+        'Content-Length': String(args.buffer.byteLength),
+      },
+      body: new Uint8Array(args.buffer),
+      cache: 'no-store',
+    });
+
+    if (!putResponse.ok) {
+      throw await createGoogleDriveRequestError(putResponse);
+    }
+
+    const uploaded = (await putResponse.json()) as GoogleFileResponse & { size?: string };
+    if (!uploaded?.id) {
+      throw new Error('Google Drive upload completed without a file ID.');
+    }
+
+    return this.verifyUploadedFileInFolder({
+      accessToken: args.accessToken,
+      fileId: uploaded.id,
+      expectedParentId: args.folderId,
+    });
+  }
+
+  async verifyUploadedFileInFolder(args: {
+    accessToken: string;
+    fileId: string;
+    expectedParentId: string;
+  }): Promise<ImportedDrivePhoto & { sizeBytes: number | null }> {
+    if (!/^[A-Za-z0-9_-]{5,200}$/.test(args.fileId.trim())) {
+      throw new Error('Invalid Google Drive file ID.');
+    }
+
+    const params = new URLSearchParams({
+      fields: 'id,name,mimeType,trashed,parents,size,sha256Checksum,createdTime,imageMediaMetadata(time)',
+      supportsAllDrives: 'true',
+    });
+
+    const response = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(args.fileId.trim())}?${params.toString()}`,
+      {
+        headers: {
+          Authorization: `Bearer ${args.accessToken}`,
+        },
+        cache: 'no-store',
+      },
+    );
+
+    if (!response.ok) {
+      throw await createGoogleDriveRequestError(response);
+    }
+
+    const file = (await response.json()) as GoogleFileResponse & { size?: string };
+    if (!file?.id || file.trashed) {
+      throw new Error('Uploaded Google Drive file is missing or in trash.');
+    }
+
+    const parents = Array.isArray(file.parents) ? file.parents : [];
+    if (!parents.includes(args.expectedParentId)) {
+      throw new Error('Uploaded Google Drive file does not belong to the album’s linked folder.');
+    }
+
+    if (
+      typeof file.mimeType !== 'string' ||
+      !ALLOWED_MEDIA_MIME_PREFIXES.some((prefix) => file.mimeType.startsWith(prefix))
+    ) {
+      throw new Error(`Unsupported media MIME type in Google Drive (${file.mimeType || 'unknown'}).`);
+    }
+
+    const contentHash =
+      normalizeDriveSha256Checksum(file.sha256Checksum) ||
+      (await this.getFileContentHash({ accessToken: args.accessToken, fileId: file.id }));
+    const parsedSize = typeof file.size === 'string' ? Number.parseInt(file.size, 10) : Number.NaN;
+
+    return {
+      ...toImportedDrivePhoto({ ...file, sha256Checksum: contentHash }),
+      contentHash,
+      sizeBytes: Number.isFinite(parsedSize) && parsedSize >= 0 ? parsedSize : null,
+    };
   }
 }

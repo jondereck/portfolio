@@ -1,43 +1,41 @@
-import { getGoogleDriveAccessTokenForUser, isGoogleDriveOAuthConfigured } from '@/lib/auth/google-drive';
+import { z } from 'zod';
+import { writeAuditEvent } from '@/lib/audit/audit';
+import {
+  getGoogleDriveAccessTokenForUser,
+  getGoogleDriveConnectionStatusForUser,
+  getGoogleDriveWriteAccessTokenForUser,
+  isGoogleDriveOAuthConfigured,
+} from '@/lib/auth/google-drive';
 import { getAdminSettings } from '@/lib/server/admin-settings';
+import { isRateLimited } from '@/lib/server/rate-limit';
 import { GoogleDriveAdapter } from '@/src/modules/gallery/adapters/googleDriveAdapter';
+import { mapMobileGoogleDriveError, noStoreJson } from '@/lib/mobile/google-drive-errors';
 import { mobileErrorResponse, requireMobileActor } from '@/lib/mobile/session';
 
 const driveAdapter = new GoogleDriveAdapter();
 
-function mapDriveError(error: unknown) {
-  if (!(error instanceof Error)) return null;
-  if (error.message === 'GOOGLE_DRIVE_NOT_CONNECTED') {
-    return Response.json({ error: 'Connect Google Drive in Portfolio web before browsing folders.', errorCode: 'GOOGLE_DRIVE_NOT_CONNECTED' }, { status: 403 });
-  }
-  if (error.message === 'GOOGLE_DRIVE_RECONNECT_REQUIRED') {
-    return Response.json({ error: 'Google Drive access expired. Reconnect in Portfolio web.', errorCode: 'GOOGLE_DRIVE_RECONNECT_REQUIRED' }, { status: 403 });
-  }
-  if (error.message === 'GOOGLE_DRIVE_TOKEN_REFRESH_FAILED') {
-    return Response.json({ error: 'Unable to refresh Google Drive access.', errorCode: 'GOOGLE_DRIVE_TOKEN_REFRESH_FAILED' }, { status: 502 });
-  }
-  if (error.message.includes('Google Drive folder not found')) {
-    return Response.json({ error: error.message, errorCode: 'DRIVE_FOLDER_NOT_FOUND' }, { status: 404 });
-  }
-  if (error.message.startsWith('Google Drive error:')) {
-    return Response.json({ error: error.message, errorCode: 'DRIVE_ERROR' }, { status: 502 });
-  }
-  return null;
-}
+const createFolderSchema = z.object({
+  name: z.string().trim().min(1).max(160),
+  parentId: z.string().trim().min(1).max(200).regex(/^[A-Za-z0-9_-]+$/).nullable().optional(),
+});
 
 export async function GET(request: Request) {
+  if (await isRateLimited(request, 'admin-read', 120, 60_000)) {
+    return noStoreJson({ error: 'Too many requests. Try again later.', errorCode: 'RATE_LIMITED' }, { status: 429 });
+  }
+
   try {
     const actor = await requireMobileActor(request);
     if (!actor.permissions.createUpdate) {
-      return Response.json({ error: 'Forbidden', errorCode: 'FORBIDDEN' }, { status: 403 });
+      return noStoreJson({ error: 'Forbidden', errorCode: 'FORBIDDEN' }, { status: 403 });
     }
 
     const settings = await getAdminSettings();
     if (!settings.integrations.googleDriveImportEnabled) {
-      return Response.json({ error: 'Google Drive imports are disabled.', errorCode: 'DRIVE_DISABLED' }, { status: 403 });
+      return noStoreJson({ error: 'Google Drive imports are disabled.', errorCode: 'DRIVE_DISABLED' }, { status: 403 });
     }
     if (!isGoogleDriveOAuthConfigured()) {
-      return Response.json({ error: 'Google Drive OAuth is not configured.', errorCode: 'DRIVE_NOT_CONFIGURED' }, { status: 503 });
+      return noStoreJson({ error: 'Google Drive OAuth is not configured.', errorCode: 'DRIVE_NOT_CONFIGURED' }, { status: 503 });
     }
 
     const url = new URL(request.url);
@@ -47,7 +45,10 @@ export async function GET(request: Request) {
     const previewPageSizeRaw = Number.parseInt(url.searchParams.get('previewPageSize') || '', 10);
     const previewLimit = Number.isFinite(previewPageSizeRaw) ? Math.min(50, Math.max(4, previewPageSizeRaw)) : 16;
 
-    const accessToken = await getGoogleDriveAccessTokenForUser(actor.user.id);
+    const [accessToken, connection] = await Promise.all([
+      getGoogleDriveAccessTokenForUser(actor.user.id),
+      getGoogleDriveConnectionStatusForUser(actor.user.id),
+    ]);
     const payload = await driveAdapter.getFolderContext({
       accessToken,
       parentId,
@@ -57,9 +58,60 @@ export async function GET(request: Request) {
       includeAllPreviews: false,
     });
 
-    return Response.json(payload);
+    return noStoreJson({
+      ...payload,
+      hasWriteScope: connection.hasWriteScope,
+    });
   } catch (error) {
-    const mapped = mapDriveError(error);
+    const mapped = mapMobileGoogleDriveError(error);
+    if (mapped) return mapped;
+    return mobileErrorResponse(error);
+  }
+}
+
+export async function POST(request: Request) {
+  if (await isRateLimited(request, 'admin-mutation', 30, 60_000)) {
+    return noStoreJson({ error: 'Too many requests. Try again later.', errorCode: 'RATE_LIMITED' }, { status: 429 });
+  }
+
+  try {
+    const actor = await requireMobileActor(request);
+    if (!actor.permissions.createUpdate) {
+      return noStoreJson({ error: 'Forbidden', errorCode: 'FORBIDDEN' }, { status: 403 });
+    }
+
+    const settings = await getAdminSettings();
+    if (!settings.integrations.googleDriveImportEnabled) {
+      return noStoreJson({ error: 'Google Drive imports are disabled.', errorCode: 'DRIVE_DISABLED' }, { status: 403 });
+    }
+    if (!isGoogleDriveOAuthConfigured()) {
+      return noStoreJson({ error: 'Google Drive OAuth is not configured.', errorCode: 'DRIVE_NOT_CONFIGURED' }, { status: 503 });
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const parsed = createFolderSchema.parse(body);
+    const accessToken = await getGoogleDriveWriteAccessTokenForUser(actor.user.id);
+    const folder = await driveAdapter.createSubfolder({
+      accessToken,
+      parentFolderId: parsed.parentId ?? null,
+      name: parsed.name,
+    });
+
+    await writeAuditEvent({
+      actorUserId: actor.user.id,
+      targetProfileId: actor.profile.id,
+      action: 'mobile_google_drive_folder_created',
+      targetType: 'google_drive_folder',
+      targetId: folder.id,
+      metadata: {
+        name: folder.name,
+        parentId: parsed.parentId ?? null,
+      },
+    });
+
+    return noStoreJson({ folder }, { status: 201 });
+  } catch (error) {
+    const mapped = mapMobileGoogleDriveError(error);
     if (mapped) return mapped;
     return mobileErrorResponse(error);
   }

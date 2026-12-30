@@ -57,6 +57,7 @@ export type AlbumMediaBreakdown = {
   photos: number;
   videos: number;
   audio: number;
+  unpushedUploads?: number;
 };
 
 const resolvePhotoOrderBy = (sort: GallerySort): Prisma.AlbumPhotoOrderByWithRelationInput[] => {
@@ -91,11 +92,11 @@ export class GalleryRepository {
 
     const rows = await prisma.albumPhoto.findMany({
       where: { albumId: { in: albumIds } },
-      select: { albumId: true, mimeType: true },
+      select: { albumId: true, mimeType: true, sourceType: true },
     });
 
     for (const row of rows) {
-      const current = breakdown.get(row.albumId) ?? { photos: 0, videos: 0, audio: 0 };
+      const current = breakdown.get(row.albumId) ?? { photos: 0, videos: 0, audio: 0, unpushedUploads: 0 };
       const stub = { mimeType: row.mimeType };
 
       if (isPhotoAudio(stub)) {
@@ -104,6 +105,9 @@ export class GalleryRepository {
         current.videos += 1;
       } else {
         current.photos += 1;
+      }
+      if (row.sourceType === PhotoSourceType.upload) {
+        current.unpushedUploads = (current.unpushedUploads ?? 0) + 1;
       }
 
       breakdown.set(row.albumId, current);
@@ -205,6 +209,10 @@ export class GalleryRepository {
     shareLinkEnabled?: boolean;
     shareToken?: string | null;
     profileLinks?: Prisma.InputJsonValue;
+    driveFolderId?: string | null;
+    driveFolderName?: string | null;
+    driveUploadFolderId?: string | null;
+    driveExcludedFolderIds?: Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput;
   }) {
     return prisma.album.create({
       data: {
@@ -216,6 +224,12 @@ export class GalleryRepository {
         shareLinkEnabled: data.shareLinkEnabled ?? false,
         shareToken: data.shareToken ?? null,
         ...(data.profileLinks !== undefined ? { profileLinks: data.profileLinks } : {}),
+        ...(data.driveFolderId !== undefined ? { driveFolderId: data.driveFolderId } : {}),
+        ...(data.driveFolderName !== undefined ? { driveFolderName: data.driveFolderName } : {}),
+        ...(data.driveUploadFolderId !== undefined ? { driveUploadFolderId: data.driveUploadFolderId } : {}),
+        ...(data.driveExcludedFolderIds !== undefined
+          ? { driveExcludedFolderIds: data.driveExcludedFolderIds }
+          : {}),
       },
       include: albumInclude,
     });
@@ -232,6 +246,10 @@ export class GalleryRepository {
       shareLinkEnabled?: boolean;
       shareToken?: string | null;
       profileLinks?: Prisma.InputJsonValue;
+      driveFolderId?: string | null;
+      driveFolderName?: string | null;
+      driveUploadFolderId?: string | null;
+      driveExcludedFolderIds?: Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput;
     },
   ) {
     return prisma.album.update({
@@ -245,6 +263,12 @@ export class GalleryRepository {
         ...(data.shareLinkEnabled !== undefined ? { shareLinkEnabled: data.shareLinkEnabled } : {}),
         ...(data.shareToken !== undefined ? { shareToken: data.shareToken } : {}),
         ...(data.profileLinks !== undefined ? { profileLinks: data.profileLinks } : {}),
+        ...(data.driveFolderId !== undefined ? { driveFolderId: data.driveFolderId } : {}),
+        ...(data.driveFolderName !== undefined ? { driveFolderName: data.driveFolderName } : {}),
+        ...(data.driveUploadFolderId !== undefined ? { driveUploadFolderId: data.driveUploadFolderId } : {}),
+        ...(data.driveExcludedFolderIds !== undefined
+          ? { driveExcludedFolderIds: data.driveExcludedFolderIds }
+          : {}),
       },
       include: albumInclude,
     });

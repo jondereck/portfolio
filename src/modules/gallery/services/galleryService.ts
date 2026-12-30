@@ -129,9 +129,17 @@ export class GalleryService {
       return null;
     }
 
-    const [activity] = await this.repo.getLatestPhotoActivityByAlbumIds([album.id]);
+    const [activity, unpushedUploadCount] = await Promise.all([
+      this.repo.getLatestPhotoActivityByAlbumIds([album.id]).then((rows) => rows[0] ?? null),
+      album.driveFolderId
+        ? prisma.albumPhoto.count({
+            where: { albumId: album.id, sourceType: PhotoSourceType.upload },
+          })
+        : Promise.resolve(0),
+    ]);
     return {
       ...album,
+      unpushedUploadCount,
       activityAt: this.resolveAlbumActivityAt(album, activity?.activityAt ?? null),
     };
   }
@@ -185,6 +193,7 @@ export class GalleryService {
 
   async createAlbum(profileId: number, input: AlbumCreateInput) {
     const shareLinkEnabled = input.shareLinkEnabled ?? false;
+    const driveFolderId = input.driveFolderId?.trim() || null;
     const album = await this.repo.createAlbum({
       profileId,
       name: input.name,
@@ -194,6 +203,13 @@ export class GalleryService {
       shareLinkEnabled,
       shareToken: shareLinkEnabled ? randomUUID().replace(/-/g, '') : null,
       profileLinks: input.profileLinks,
+      driveFolderId,
+      driveFolderName: driveFolderId ? (input.driveFolderName?.trim() || null) : null,
+      driveUploadFolderId: driveFolderId ? (input.driveUploadFolderId?.trim() || null) : null,
+      driveExcludedFolderIds:
+        driveFolderId && input.driveExcludedFolderIds
+          ? (Array.from(new Set(input.driveExcludedFolderIds)) as Prisma.InputJsonValue)
+          : undefined,
     });
     return this.attachSingleAlbumActivity(album);
   }
@@ -201,7 +217,7 @@ export class GalleryService {
   async updateAlbum(albumId: number, input: AlbumUpdateInput) {
     const currentAlbum = await prisma.album.findUnique({
       where: { id: albumId },
-      select: { shareToken: true },
+      select: { shareToken: true, driveFolderId: true },
     });
 
     if (input.coverPhotoId !== undefined && input.coverPhotoId !== null) {
@@ -220,9 +236,41 @@ export class GalleryService {
       }
     }
 
+    const unlinkingDrive = input.driveFolderId === null;
+    const effectiveDriveFolderId =
+      input.driveFolderId !== undefined ? input.driveFolderId : currentAlbum?.driveFolderId ?? null;
+
     const updated = await this.repo.updateAlbum(albumId, {
-      ...input,
+      name: input.name,
+      slug: input.slug,
+      description: input.description,
+      isPublished: input.isPublished,
+      coverPhotoId: input.coverPhotoId,
+      shareLinkEnabled: input.shareLinkEnabled,
+      profileLinks: input.profileLinks,
       ...(shareToken !== undefined ? { shareToken } : {}),
+      ...(input.driveFolderId !== undefined ? { driveFolderId: input.driveFolderId } : {}),
+      ...(unlinkingDrive
+        ? {
+            driveFolderName: null,
+            driveUploadFolderId: null,
+            driveExcludedFolderIds: Prisma.DbNull,
+          }
+        : {
+            ...(input.driveFolderName !== undefined && effectiveDriveFolderId
+              ? { driveFolderName: input.driveFolderName }
+              : {}),
+            ...(input.driveUploadFolderId !== undefined && effectiveDriveFolderId
+              ? { driveUploadFolderId: input.driveUploadFolderId }
+              : {}),
+            ...(input.driveExcludedFolderIds !== undefined && effectiveDriveFolderId
+              ? {
+                  driveExcludedFolderIds: Array.from(
+                    new Set(input.driveExcludedFolderIds),
+                  ) as Prisma.InputJsonValue,
+                }
+              : {}),
+          }),
     });
     return this.attachSingleAlbumActivity(updated);
   }
@@ -706,7 +754,9 @@ export class GalleryService {
     args: {
       accessToken: string;
       folderId: string;
+      folderName?: string;
       selectedFileIds?: string[];
+      excludedFolderIds?: string[];
       mediaTypeFilter?: 'all' | 'images' | 'videos';
       onProgress?: (event: {
         totalCount: number;
@@ -721,6 +771,7 @@ export class GalleryService {
       accessToken: args.accessToken,
       folderId: args.folderId,
       selectedFileIds: Array.isArray(args.selectedFileIds) ? args.selectedFileIds : [],
+      excludedFolderIds: args.excludedFolderIds,
       mediaTypeFilter: args.mediaTypeFilter || 'all',
     });
     // Adapter returns { media, skipped }; keep a defensive fallback for older shapes.

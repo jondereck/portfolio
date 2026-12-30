@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 export const STORAGE_PROVIDER_NEON = 'neon' as const;
@@ -238,6 +238,27 @@ export function isCloudinaryHostedUrl(value?: string | null) {
     const host = new URL(value).hostname.toLowerCase();
     return host === 'res.cloudinary.com' || host.endsWith('.cloudinary.com');
   } catch {
+    return false;
+  }
+}
+
+export async function deleteObjectByKey(storageKey: string): Promise<boolean> {
+  const normalizedKey = storageKey.trim().replace(/^\/+/, '');
+  if (!normalizedKey || !isObjectStorageConfigured()) {
+    return false;
+  }
+
+  const { client, config } = createObjectStorageClient();
+  try {
+    await client.send(
+      new DeleteObjectCommand({
+        Bucket: config.bucket,
+        Key: normalizedKey,
+      }),
+    );
+    return true;
+  } catch (error) {
+    console.warn('[object-storage] failed to delete migrated object key:', normalizedKey, error);
     return false;
   }
 }

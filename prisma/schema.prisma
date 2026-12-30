@@ -338,18 +338,22 @@ model VerificationToken {
 }
 
 model Album {
-  id           Int         @id @default(autoincrement())
-  profileId    Int
-  name         String
-  slug         String
-  description  String?
-  coverPhotoId Int?        @unique
-  isPublished  Boolean     @default(true)
-  shareLinkEnabled Boolean @default(false)
-  shareToken   String?     @unique
-  profileLinks Json?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  id                     Int         @id @default(autoincrement())
+  profileId              Int
+  name                   String
+  slug                   String
+  description            String?
+  coverPhotoId           Int?        @unique
+  isPublished            Boolean     @default(true)
+  shareLinkEnabled       Boolean     @default(false)
+  shareToken             String?     @unique
+  profileLinks           Json?
+  driveFolderId          String?
+  driveFolderName        String?
+  driveUploadFolderId    String?
+  driveExcludedFolderIds Json?
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
   profile      Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
   photos       AlbumPhoto[]
   unclothyTasks UnclothyGenerationTask[]
