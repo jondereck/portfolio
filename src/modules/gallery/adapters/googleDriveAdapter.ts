@@ -932,7 +932,8 @@ export class GoogleDriveAdapter {
 
   /**
    * Best-effort read of SocioDL's `.sociodl_links.json` inside a Drive folder
-   * so imported albums automatically populate `profileLinks`.
+   * (or up to 2 ancestor parent folders, e.g. when importing a subfolder like `sexy/`)
+   * so imported albums automatically populate `profileLinks` without importing parent media.
    */
   async readSocioDlLinks(args: {
     accessToken: string;
@@ -949,16 +950,51 @@ export class GoogleDriveAdapter {
       'other',
     ]);
     try {
-      const safeFolderId = args.folderId.trim().replace(/'/g, "\\'");
-      const params = new URLSearchParams({
-        q: `'${safeFolderId}' in parents and name = '.sociodl_links.json' and trashed = false`,
-        fields: 'files(id,name)',
-        pageSize: '1',
-        supportsAllDrives: 'true',
-        includeItemsFromAllDrives: 'true',
-      });
-      const listData = await this.fetchFilesList({ accessToken: args.accessToken, params });
-      const fileId = listData.files?.[0]?.id;
+      let currentFolderId: string | null = args.folderId.trim();
+      let fileId: string | undefined;
+      const visited = new Set<string>();
+
+      for (let depth = 0; depth <= 2 && currentFolderId; depth += 1) {
+        if (visited.has(currentFolderId)) break;
+        visited.add(currentFolderId);
+
+        const safeFolderId = currentFolderId.replace(/'/g, "\\'");
+        const params = new URLSearchParams({
+          q: `'${safeFolderId}' in parents and name = '.sociodl_links.json' and trashed = false`,
+          fields: 'files(id,name)',
+          pageSize: '1',
+          supportsAllDrives: 'true',
+          includeItemsFromAllDrives: 'true',
+        });
+        const listData = await this.fetchFilesList({ accessToken: args.accessToken, params });
+        if (listData.files?.[0]?.id) {
+          fileId = listData.files[0].id;
+          break;
+        }
+
+        if (depth >= 2) break;
+
+        // Walk up one parent folder to look for `.sociodl_links.json`
+        const metaParams = new URLSearchParams({
+          fields: 'parents',
+          supportsAllDrives: 'true',
+        });
+        const metaRes = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(currentFolderId)}?${metaParams.toString()}`,
+          {
+            headers: { Authorization: `Bearer ${args.accessToken}` },
+            cache: 'no-store',
+          },
+        );
+        if (!metaRes.ok) break;
+        const meta = (await metaRes.json()) as { parents?: unknown };
+        const nextParent =
+          Array.isArray(meta.parents) && typeof meta.parents[0] === 'string' && meta.parents[0].trim()
+            ? meta.parents[0].trim()
+            : null;
+        currentFolderId = nextParent;
+      }
+
       if (!fileId) {
         return [];
       }

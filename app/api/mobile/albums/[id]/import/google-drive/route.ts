@@ -71,7 +71,7 @@ export async function POST(request: Request, context: RouteContext) {
     type ProfileLinkEntry = { platform: ProfileLinkPlatform; url: string };
 
     let mergedLinksUpdate: { profileLinks: ProfileLinkEntry[] } | undefined;
-    if (shouldLinkAlbum) {
+    {
       const driveLinks = await driveAdapter.readSocioDlLinks({
         accessToken,
         folderId: parsed.folderId,
@@ -134,6 +134,9 @@ export async function POST(request: Request, context: RouteContext) {
           },
         });
       }
+    } else if (mergedLinksUpdate) {
+      const saved = await galleryService.updateAlbum(albumId, mergedLinksUpdate);
+      if (saved) updatedAlbum = saved;
     }
 
     const result = await galleryService.importGoogleDriveFolder(albumId, {
