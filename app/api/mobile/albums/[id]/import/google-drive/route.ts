@@ -59,6 +59,51 @@ export async function POST(request: Request, context: RouteContext) {
       parsed.linkAlbumToFolder === true ||
       (!album.driveFolderId && parsed.linkAlbumToFolder !== false);
 
+    type ProfileLinkPlatform =
+      | 'instagram'
+      | 'facebook'
+      | 'tiktok'
+      | 'youtube'
+      | 'x'
+      | 'linkedin'
+      | 'website'
+      | 'other';
+    type ProfileLinkEntry = { platform: ProfileLinkPlatform; url: string };
+
+    let mergedLinksUpdate: { profileLinks: ProfileLinkEntry[] } | undefined;
+    if (shouldLinkAlbum) {
+      const driveLinks = await driveAdapter.readSocioDlLinks({
+        accessToken,
+        folderId: parsed.folderId,
+      });
+      if (driveLinks.length > 0) {
+        const currentLinks: ProfileLinkEntry[] = Array.isArray(album.profileLinks)
+          ? album.profileLinks
+              .filter(
+                (l): l is { platform: ProfileLinkPlatform; url: string } =>
+                  Boolean(l) &&
+                  typeof l === 'object' &&
+                  !Array.isArray(l) &&
+                  typeof (l as { url?: unknown }).url === 'string' &&
+                  typeof (l as { platform?: unknown }).platform === 'string',
+              )
+              .map((l) => ({ platform: l.platform, url: l.url.trim() }))
+          : [];
+        const seenUrls = new Set(currentLinks.map((l) => l.url.replace(/\/+$/, '').toLowerCase()));
+        const additions = driveLinks.filter((l) => {
+          const norm = l.url.trim().replace(/\/+$/, '').toLowerCase();
+          if (seenUrls.has(norm)) return false;
+          seenUrls.add(norm);
+          return true;
+        });
+        if (additions.length > 0) {
+          mergedLinksUpdate = {
+            profileLinks: [...currentLinks, ...additions].slice(0, 12),
+          };
+        }
+      }
+    }
+
     let updatedAlbum = album;
     if (shouldLinkAlbum || (album.driveFolderId === parsed.folderId && parsed.excludedFolderIds !== undefined)) {
       const targetUploadId =
@@ -73,6 +118,7 @@ export async function POST(request: Request, context: RouteContext) {
         driveFolderName: parsed.folderName || verified.rootFolder.name,
         ...(parsed.uploadFolderId !== undefined ? { driveUploadFolderId: parsed.uploadFolderId } : {}),
         ...(parsed.excludedFolderIds !== undefined ? { driveExcludedFolderIds: parsed.excludedFolderIds } : {}),
+        ...(mergedLinksUpdate ?? {}),
       });
       if (saved) updatedAlbum = saved;
       if (!album.driveFolderId) {

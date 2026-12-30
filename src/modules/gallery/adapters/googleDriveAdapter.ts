@@ -929,4 +929,81 @@ export class GoogleDriveAdapter {
       sizeBytes: Number.isFinite(parsedSize) && parsedSize >= 0 ? parsedSize : null,
     };
   }
+
+  /**
+   * Best-effort read of SocioDL's `.sociodl_links.json` inside a Drive folder
+   * so imported albums automatically populate `profileLinks`.
+   */
+  async readSocioDlLinks(args: {
+    accessToken: string;
+    folderId: string;
+  }): Promise<Array<{ platform: 'instagram' | 'facebook' | 'tiktok' | 'youtube' | 'x' | 'linkedin' | 'website' | 'other'; url: string }>> {
+    const allowedPlatforms = new Set([
+      'instagram',
+      'facebook',
+      'tiktok',
+      'youtube',
+      'x',
+      'linkedin',
+      'website',
+      'other',
+    ]);
+    try {
+      const safeFolderId = args.folderId.trim().replace(/'/g, "\\'");
+      const params = new URLSearchParams({
+        q: `'${safeFolderId}' in parents and name = '.sociodl_links.json' and trashed = false`,
+        fields: 'files(id,name)',
+        pageSize: '1',
+        supportsAllDrives: 'true',
+        includeItemsFromAllDrives: 'true',
+      });
+      const listData = await this.fetchFilesList({ accessToken: args.accessToken, params });
+      const fileId = listData.files?.[0]?.id;
+      if (!fileId) {
+        return [];
+      }
+
+      const contentRes = await fetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`,
+        {
+          headers: { Authorization: `Bearer ${args.accessToken}` },
+          cache: 'no-store',
+        },
+      );
+      if (!contentRes.ok) {
+        return [];
+      }
+      const raw = (await contentRes.json()) as { profileLinks?: unknown };
+      const items = Array.isArray(raw?.profileLinks) ? raw.profileLinks : [];
+      const out: Array<{
+        platform: 'instagram' | 'facebook' | 'tiktok' | 'youtube' | 'x' | 'linkedin' | 'website' | 'other';
+        url: string;
+      }> = [];
+      const seen = new Set<string>();
+      for (const entry of items) {
+        if (!entry || typeof entry !== 'object') continue;
+        const rec = entry as { platform?: unknown; url?: unknown };
+        const url = typeof rec.url === 'string' ? rec.url.trim() : '';
+        if (!url || !/^https?:\/\//i.test(url)) continue;
+        const norm = url.replace(/\/+$/, '').toLowerCase();
+        if (seen.has(norm)) continue;
+        seen.add(norm);
+        const rawPlat = typeof rec.platform === 'string' ? rec.platform.trim().toLowerCase() : 'website';
+        const platform = (allowedPlatforms.has(rawPlat) ? rawPlat : 'website') as
+          | 'instagram'
+          | 'facebook'
+          | 'tiktok'
+          | 'youtube'
+          | 'x'
+          | 'linkedin'
+          | 'website'
+          | 'other';
+        out.push({ platform, url });
+        if (out.length >= 12) break;
+      }
+      return out;
+    } catch {
+      return [];
+    }
+  }
 }
