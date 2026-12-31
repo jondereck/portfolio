@@ -210,11 +210,62 @@ export async function POST(request: Request, context: RouteContext) {
         });
         const oldStorageKey = photo.storageKey?.trim() || null;
 
+        const freeOldNeonObjectIfUnreferenced = async () => {
+          if (oldProvider === STORAGE_PROVIDER_NEON && oldStorageKey) {
+            const remainingRefs = await prisma.albumPhoto.count({
+              where: { storageKey: oldStorageKey },
+            });
+            if (remainingRefs === 0) {
+              const deleted = await deleteObjectByKey(oldStorageKey);
+              if (deleted) freedNeonCount += 1;
+            }
+          }
+        };
+
+        const deduplicateIntoExistingAlbumPhoto = async (keepPhotoId: number) => {
+          await prisma.album.updateMany({
+            where: { id: albumId, coverPhotoId: photo.id },
+            data: { coverPhotoId: keepPhotoId },
+          });
+          await prisma.albumPhoto.delete({ where: { id: photo.id } });
+          await freeOldNeonObjectIfUnreferenced();
+          relinkedCount += 1;
+        };
+
+        // Guard against @@unique([albumId, contentHash]) when an upload row originally had null/stale contentHash
+        // and another row in the same album already holds this contentHash.
+        const sameAlbumDup = await prisma.albumPhoto.findFirst({
+          where: {
+            albumId,
+            id: { not: photo.id },
+            contentHash,
+          },
+          select: { id: true },
+        });
+        if (sameAlbumDup) {
+          await deduplicateIntoExistingAlbumPhoto(sameAlbumDup.id);
+          continue;
+        }
+
         const existingInDrive = driveChecksumMap.get(contentHash);
         let targetDriveSourceId: string | null = null;
         let targetDriveImageUrl: string | null = null;
 
         if (existingInDrive) {
+          const sameAlbumDriveDup = await prisma.albumPhoto.findFirst({
+            where: {
+              albumId,
+              id: { not: photo.id },
+              sourceType: PhotoSourceType.gdrive,
+              sourceId: existingInDrive.sourceId,
+            },
+            select: { id: true },
+          });
+          if (sameAlbumDriveDup) {
+            await deduplicateIntoExistingAlbumPhoto(sameAlbumDriveDup.id);
+            continue;
+          }
+
           const conflict = await prisma.albumPhoto.findFirst({
             where: {
               id: { not: photo.id },
@@ -251,6 +302,19 @@ export async function POST(request: Request, context: RouteContext) {
           if (uploaded.contentHash) {
             contentHash = uploaded.contentHash;
             driveChecksumMap.set(contentHash, uploaded);
+
+            const postUploadDup = await prisma.albumPhoto.findFirst({
+              where: {
+                albumId,
+                id: { not: photo.id },
+                contentHash,
+              },
+              select: { id: true },
+            });
+            if (postUploadDup) {
+              await deduplicateIntoExistingAlbumPhoto(postUploadDup.id);
+              continue;
+            }
           }
           uploadedCount += 1;
         }
@@ -269,15 +333,7 @@ export async function POST(request: Request, context: RouteContext) {
           },
         });
 
-        if (oldProvider === STORAGE_PROVIDER_NEON && oldStorageKey) {
-          const remainingRefs = await prisma.albumPhoto.count({
-            where: { storageKey: oldStorageKey },
-          });
-          if (remainingRefs === 0) {
-            const deleted = await deleteObjectByKey(oldStorageKey);
-            if (deleted) freedNeonCount += 1;
-          }
-        }
+        await freeOldNeonObjectIfUnreferenced();
       } catch (err) {
         errors.push({
           photoId: photo.id,
